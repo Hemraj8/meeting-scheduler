@@ -28,6 +28,16 @@ export function formatMinute(minute: number): string {
   return `${hour % 12 || 12}:${minutes} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
+/** 9:00 to 12:00 and 14:00 to 17:30 is 6.5 hours. */
+export function countHours(hours: HoursRange[]): number {
+  // A range that ends before it starts is a mistake in progress. It counts as nothing.
+  const minutes = hours.map((range) => Math.max(range.endMinute - range.startMinute, 0));
+  return minutes.reduce((sum, length) => sum + length, 0) / 60;
+}
+
+export const sortHours = (hours: HoursRange[]) =>
+  [...hours].sort((a, b) => a.weekday - b.weekday || a.startMinute - b.startMinute);
+
 /** Returns what is wrong with the hours, or undefined if they are fine. */
 export function findHoursProblem(hours: HoursRange[]): string | undefined {
   for (const [index, dayName] of WEEKDAYS.entries()) {

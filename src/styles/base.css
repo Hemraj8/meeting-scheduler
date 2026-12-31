@@ -298,6 +298,7 @@ select {
   inset-block: 0;
   min-width: 6px;
   background: var(--free);
+  transition: left var(--move), width var(--move);
 }
 
 .day-strip .is-meeting {
