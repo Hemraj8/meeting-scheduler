@@ -26,7 +26,7 @@ Open <http://localhost:3000>. The demo account is made up:
 | Password | `demo-maya-2027` |
 | Guest link | <http://localhost:3000/book/maya> |
 
-No Docker? Put the address of any empty Postgres database (13 or newer) in `.env`.
+No Docker? Put the address of any empty Postgres database (14 or newer) in `.env`.
 
 ```bash
 npm test             # uses the database from .env, and cleans up after itself
