@@ -90,7 +90,7 @@ per form that checks the input and saves it.
 
 **One idea for the design.** Yellow means free and black means booked, on every screen.
 The bar that shows a whole day from midnight to midnight appears wherever time matters,
-so a host in Lisbon can see that 10:00 is evening in Tokyo. It is plain CSS without a
+so a host in Lisbon can see that their morning is Tokyo's evening. It is plain CSS without a
 component library. The font is Manrope, which Next.js downloads while building, and the
 icons are from Phosphor (MIT).
 
@@ -128,7 +128,7 @@ The app runs anywhere that runs Next.js, with any Postgres. For Vercel and Neon:
 ## AI use
 
 I used Claude Code (Anthropic's Claude Opus) for most of this project: planning,
-writing the code, tests and documents, and trying the app in a browser. I chose the
-direction and approved the plan before it was built.
+designing the interface, writing the code, tests and documents, and trying the app in a
+browser. I chose the direction and approved the plan before it was built.
 
 I didn't start from a template, tutorial or other repository.
