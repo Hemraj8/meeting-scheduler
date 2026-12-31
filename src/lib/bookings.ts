@@ -44,11 +44,18 @@ export async function createBooking(host: Host, booking: NewBooking): Promise<Bo
   const endsAt = new Date(booking.startsAt.getTime() + host.meetingMinutes * 60_000);
 
   try {
-    const [saved] = await db
-      .insert(bookings)
-      .values({ ...booking, hostId: host.id, endsAt })
-      .returning({ id: bookings.id });
-    return { ok: true, bookingId: saved.id };
+    return await db.transaction(async (tx) => {
+      // Locks the host's row, so guests of the same host save one after another.
+      // Without this, inserts for the same time wait on each other (a deadlock), and
+      // Postgres needs a second to untangle each one.
+      await tx.select({ id: hosts.id }).from(hosts).where(eq(hosts.id, host.id)).for('update');
+
+      const [saved] = await tx
+        .insert(bookings)
+        .values({ ...booking, hostId: host.id, endsAt })
+        .returning({ id: bookings.id });
+      return { ok: true, bookingId: saved.id };
+    });
   } catch (error) {
     // Another guest can book between the check above and this insert. The database
     // rule catches that.
@@ -82,9 +89,5 @@ export async function cancelBooking(id: string): Promise<void> {
 function isOverlapError(error: unknown): boolean {
   // Drizzle wraps the Postgres error and puts the original in "cause".
   const cause = error instanceof Error ? error.cause : undefined;
-  const code = (cause as { code?: string } | undefined)?.code;
-  // 23P01: the no-overlap rule refused the row.
-  // 40P01: two inserts for the same time waited on each other, and Postgres stopped
-  // this one so the other could finish. For the guest it means the same thing.
-  return code === '23P01' || code === '40P01';
+  return (cause as { constraint?: string } | undefined)?.constraint === 'bookings_no_overlap';
 }

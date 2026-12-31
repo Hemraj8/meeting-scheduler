@@ -28,6 +28,7 @@ type SlotOptions = {
 export function getFreeSlots({ hours, timeZone, meetingMinutes, busy, now }: SlotOptions): Date[] {
   const firstDay = DateTime.fromJSDate(now, { zone: timeZone }).startOf('day');
   const earliestStart = now.getTime() + MINIMUM_NOTICE_MINUTES * 60_000;
+  const meetingLength = meetingMinutes * 60_000;
   const slots: Date[] = [];
 
   for (let offset = 0; offset < BOOKING_WINDOW_DAYS; offset++) {
@@ -37,19 +38,16 @@ export function getFreeSlots({ hours, timeZone, meetingMinutes, busy, now }: Slo
       .sort((a, b) => a.startMinute - b.startMinute);
 
     for (const range of ranges) {
-      const rangeEnd = atMinute(day, range.endMinute);
-      let start = atMinute(day, range.startMinute);
-      let end = start.plus({ minutes: meetingMinutes });
+      const rangeEnd = atMinute(day, range.endMinute).toMillis();
+      let start = atMinute(day, range.startMinute).toMillis();
 
       // A meeting has to finish inside the range, so 9:00-10:15 with 30 minute
       // meetings gives 9:00 and 9:30, not 10:00.
-      while (end <= rangeEnd) {
-        const slot = { startsAt: start.toJSDate(), endsAt: end.toJSDate() };
+      while (start + meetingLength <= rangeEnd) {
+        const slot = { startsAt: new Date(start), endsAt: new Date(start + meetingLength) };
         const isTaken = busy.some((booking) => overlaps(slot, booking));
-        if (slot.startsAt.getTime() >= earliestStart && !isTaken) slots.push(slot.startsAt);
-
-        start = end;
-        end = start.plus({ minutes: meetingMinutes });
+        if (start >= earliestStart && !isTaken) slots.push(slot.startsAt);
+        start += meetingLength;
       }
     }
   }
