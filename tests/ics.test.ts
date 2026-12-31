@@ -8,7 +8,7 @@ const event = {
   description: '',
   startsAt: new Date('2027-01-04T09:00:00Z'),
   endsAt: new Date('2027-01-04T09:30:00Z'),
-  createdAt: new Date('2027-01-01T00:00:00Z'),
+  updatedAt: new Date('2027-01-01T00:00:00Z'),
 };
 
 it('writes the times in UTC', () => {

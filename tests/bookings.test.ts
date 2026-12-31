@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db';
 import { bookings, hosts, weeklyHours, type Host } from '@/db/schema';
-import { cancelBooking, createBooking, getFreeSlotsForHost } from '@/lib/bookings';
+import { cancelBooking, createBooking, getFreeSlotsForHost, moveBooking } from '@/lib/bookings';
 
 // These tests use the real database, because the rule they check lives there.
 // They only touch a host they create, and delete it at the end.
@@ -89,6 +89,46 @@ describe('createBooking', () => {
 
     await cancelBooking(first.bookingId);
     expect(await createBooking(host.id, { ...guest, startsAt })).toMatchObject({ ok: true });
+  });
+});
+
+describe('moveBooking', () => {
+  async function bookFirstFreeSlot() {
+    const [startsAt] = await getFreeSlotsForHost(host);
+    const result = await createBooking(host.id, { ...guest, startsAt });
+    if (!result.ok) throw new Error('The booking should have worked');
+    return { id: result.bookingId, startsAt };
+  }
+
+  it('moves the meeting, keeps its id and frees the old time', async () => {
+    const { id, startsAt } = await bookFirstFreeSlot();
+    const [next] = await getFreeSlotsForHost(host);
+
+    expect(await moveBooking(id, next)).toEqual({ ok: true, bookingId: id });
+    const free = await getFreeSlotsForHost(host);
+    expect(free).toContainEqual(startsAt);
+    expect(free).not.toContainEqual(next);
+  });
+
+  it("refuses a time that is somebody else's", async () => {
+    const mine = await bookFirstFreeSlot();
+    const theirs = await bookFirstFreeSlot();
+    expect(await moveBooking(mine.id, theirs.startsAt)).toEqual({ ok: false });
+  });
+
+  it('lets only one of two meetings move to the same time', async () => {
+    const first = await bookFirstFreeSlot();
+    const second = await bookFirstFreeSlot();
+    const [target] = await getFreeSlotsForHost(host);
+    const results = await Promise.all([first, second].map(({ id }) => moveBooking(id, target)));
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+  });
+
+  it('refuses to move a cancelled meeting', async () => {
+    const { id } = await bookFirstFreeSlot();
+    const [next] = await getFreeSlotsForHost(host);
+    await cancelBooking(id);
+    expect(await moveBooking(id, next)).toEqual({ ok: false });
   });
 });
 

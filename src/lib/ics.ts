@@ -5,7 +5,8 @@ type CalendarEvent = {
   description: string;
   startsAt: Date;
   endsAt: Date;
-  createdAt: Date;
+  /** When this version of the file was made. Newer files replace older ones. */
+  updatedAt: Date;
 };
 
 /** Builds an .ics file, the format Google, Apple and Outlook calendars can all open. */
@@ -16,7 +17,7 @@ export function buildIcs(event: CalendarEvent): string {
     'PRODID:-//Meeting scheduler//EN',
     'BEGIN:VEVENT',
     `UID:${event.id}@meeting-scheduler`,
-    `DTSTAMP:${utcStamp(event.createdAt)}`,
+    `DTSTAMP:${utcStamp(event.updatedAt)}`,
     // In UTC, so each calendar shows it in its owner's own zone.
     `DTSTART:${utcStamp(event.startsAt)}`,
     `DTEND:${utcStamp(event.endsAt)}`,

@@ -5,7 +5,7 @@ import { CancelButton } from '@/components/cancel-button';
 import { CopyLink } from '@/components/copy-link';
 import { HostHeader } from '@/components/host-header';
 import type { Booking } from '@/db/schema';
-import { getUpcomingBookings } from '@/lib/bookings';
+import { getFreeSlotsForHost, getUpcomingBookings } from '@/lib/bookings';
 import { dayKey, formatDay, formatTimeRange } from '@/lib/format';
 import { requireHost } from '@/lib/session';
 import { zoneLabel } from '@/lib/time-zones';
@@ -15,6 +15,7 @@ export const metadata: Metadata = { title: 'Meetings' };
 export default async function DashboardPage() {
   const host = await requireHost();
   const upcoming = await getUpcomingBookings(host.id);
+  const freeSlots = await getFreeSlotsForHost(host);
 
   const requestHeaders = await headers();
   const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http';
@@ -33,6 +34,11 @@ export default async function DashboardPage() {
             {host.meetingTitle}, {host.meetingMinutes} minutes.{' '}
             <Link href={`/book/${host.slug}`}>See what guests see</Link>
           </p>
+          {freeSlots.length === 0 && (
+            <p className="message">
+              Guests see no free times right now. <Link href="/settings">Check your hours</Link>
+            </p>
+          )}
           {!host.meetingPlace && (
             <p className="message">
               Guests don’t know where to meet you yet. <Link href="/settings">Add a video link or address</Link>
