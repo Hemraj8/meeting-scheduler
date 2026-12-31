@@ -1,4 +1,4 @@
-import './src/db/load-env';
+import './src/db/load-env.ts';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 

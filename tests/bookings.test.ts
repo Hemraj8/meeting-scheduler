@@ -1,0 +1,104 @@
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { db } from '@/db';
+import { bookings, hosts, weeklyHours, type Host } from '@/db/schema';
+import { cancelBooking, createBooking, getFreeSlotsForHost } from '@/lib/bookings';
+
+// These tests use the real database, because the rule they check lives there.
+// They only touch a host they create, and delete it at the end.
+let host: Host;
+
+const guest = {
+  guestName: 'Test Guest',
+  guestEmail: 'guest@example.com',
+  guestTimeZone: 'America/Los_Angeles',
+  note: '',
+};
+
+beforeAll(async () => {
+  const unique = `test-${crypto.randomUUID()}`;
+  [host] = await db
+    .insert(hosts)
+    .values({
+      name: 'Test Host',
+      email: `${unique}@example.com`,
+      passwordHash: 'not-used',
+      slug: unique,
+      timeZone: 'Asia/Kolkata',
+      meetingTitle: 'Test meeting',
+    })
+    .returning();
+
+  // Free all day, every day, so the tests pass whenever they run.
+  await db.insert(weeklyHours).values(
+    [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+      hostId: host.id,
+      weekday,
+      startMinute: 0,
+      endMinute: 1440,
+    })),
+  );
+});
+
+beforeEach(() => db.delete(bookings).where(eq(bookings.hostId, host.id)));
+afterAll(() => db.delete(hosts).where(eq(hosts.id, host.id)));
+
+describe('createBooking', () => {
+  it('books a free slot and stops offering it', async () => {
+    const [startsAt] = await getFreeSlotsForHost(host);
+    expect(await createBooking(host, { ...guest, startsAt })).toMatchObject({ ok: true });
+
+    const after = await getFreeSlotsForHost(host);
+    expect(after).not.toContainEqual(startsAt);
+  });
+
+  it('gives a slot to exactly one of 20 guests who book at the same moment', async () => {
+    const [startsAt] = await getFreeSlotsForHost(host);
+    const results = await Promise.all(
+      Array.from({ length: 20 }, () => createBooking(host, { ...guest, startsAt })),
+    );
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+  });
+
+  it('refuses a time the host never offered', async () => {
+    const [first] = await getFreeSlotsForHost(host);
+    const startsAt = new Date(first.getTime() + 7 * 60_000);
+    expect(await createBooking(host, { ...guest, startsAt })).toEqual({ ok: false });
+  });
+
+  it('refuses a time in the past', async () => {
+    const startsAt = new Date('2020-01-06T09:00:00Z');
+    expect(await createBooking(host, { ...guest, startsAt })).toEqual({ ok: false });
+  });
+
+  it('frees the slot again after a cancellation', async () => {
+    const [startsAt] = await getFreeSlotsForHost(host);
+    const first = await createBooking(host, { ...guest, startsAt });
+    if (!first.ok) throw new Error('The first booking should have worked');
+
+    await cancelBooking(first.bookingId);
+    expect(await createBooking(host, { ...guest, startsAt })).toMatchObject({ ok: true });
+  });
+});
+
+describe('the database rule', () => {
+  const insert = (start: string, end: string) =>
+    db.insert(bookings).values({
+      ...guest,
+      hostId: host.id,
+      startsAt: new Date(start),
+      endsAt: new Date(end),
+    });
+
+  it('refuses a partial overlap, even when the app code is skipped', async () => {
+    await insert('2030-01-07T10:00:00Z', '2030-01-07T10:30:00Z');
+    await expect(insert('2030-01-07T10:15:00Z', '2030-01-07T10:45:00Z')).rejects.toMatchObject({
+      cause: { constraint: 'bookings_no_overlap' },
+    });
+  });
+
+  it('allows back-to-back meetings', async () => {
+    await insert('2030-01-07T10:00:00Z', '2030-01-07T10:30:00Z');
+    await insert('2030-01-07T10:30:00Z', '2030-01-07T11:00:00Z');
+  });
+});
