@@ -1,5 +1,7 @@
 # Meeting scheduler
 
+[![Checks](https://github.com/Hemraj8/meeting-scheduler/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Hemraj8/meeting-scheduler/actions/workflows/checks.yml)
+
 A host says when they are free and shares one link. A guest opens it, sees the free
 times on their own clock, and books one. No account needed for guests.
 
@@ -33,6 +35,8 @@ npm test             # uses the database from .env, and cleans up after itself
 npm run lint
 npm run typecheck
 ```
+
+GitHub runs the same checks and a build on every pull request.
 
 ## How it works
 
