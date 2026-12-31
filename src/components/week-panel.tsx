@@ -1,0 +1,32 @@
+import type { HoursRange } from '@/lib/slots';
+import { countHours, WEEKDAYS } from '@/lib/weekly-hours';
+import { DayStrip } from './day-strip';
+
+/** The whole week at a glance. It changes while the host edits, before anything is saved. */
+export function WeekPanel({ hours, city }: { hours: HoursRange[]; city: string }) {
+  const total = countHours(hours);
+
+  return (
+    <div className="week">
+      <div>
+        <h2>Your week</h2>
+        <p className="week-total">
+          {total} <span>{total === 1 ? 'hour' : 'hours'} open</span>
+        </p>
+      </div>
+      <ul>
+        {WEEKDAYS.map((dayName, index) => {
+          const ranges = hours.filter((range) => range.weekday === index + 1);
+          return (
+            <li key={dayName} className={ranges.length === 0 ? 'is-off' : undefined}>
+              <span>{dayName.slice(0, 3)}</span>
+              <DayStrip free={ranges} />
+              <span>{ranges.length === 0 ? 'Off' : `${countHours(ranges)} h`}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="hint">Midnight to midnight in {city}.</p>
+    </div>
+  );
+}

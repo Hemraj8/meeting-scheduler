@@ -191,19 +191,144 @@
   margin: 0 auto;
 }
 
-/* Availability: what a section is for on the left, its fields on the right */
+/* Availability: the whole week stays in view on the left, the fields are on the right. */
 
-.setting {
+.availability {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 16px 48px;
+  grid-template-columns: 288px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.setting-about {
+.availability > aside {
+  position: sticky;
+  top: 24px;
+  /* On a low window the panel scrolls by itself, so the save button is never cut off. */
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: #fff;
+}
+
+.week {
   display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.week h2 {
+  font-size: 1rem;
+}
+
+.week .hint,
+.week-total span,
+.week .is-off {
+  color: #b9bdc8;
+}
+
+.week-total {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-total span {
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.week li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 48px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.week li > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.week .day-strip {
+  height: 16px;
+  background: linear-gradient(
+    to right,
+    #2a2c33 29.17%,
+    #41444e 29.17% 87.5%,
+    #2a2c33 87.5%
+  );
+}
+
+.save-bar {
+  display: grid;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid #41444e;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--ink);
+  color: #fff;
+}
+
+.availability > aside :focus-visible {
+  outline-color: var(--free);
+}
+
+.save-status {
+  display: flex;
   gap: 8px;
-  align-content: start;
-  padding-top: 24px;
+  font-size: 0.875rem;
+}
+
+.save-status .icon {
+  color: var(--free);
+}
+
+.save-bar .button {
+  background: var(--free);
+  color: var(--ink);
+}
+
+.save-bar .button:hover {
+  background: #ffc400;
+}
+
+.save-bar .button-quiet {
+  color: #fff;
+}
+
+.save-bar .button-quiet:hover {
+  background: #2a2c33;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.field-inline label {
+  flex: none;
+  font-weight: 600;
+}
+
+.field-inline select {
+  max-width: 240px;
 }
 
 .field-pair {
@@ -212,15 +337,15 @@
   gap: 16px;
 }
 
+/* One line per day */
+
 .hours > li {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) auto;
-  gap: 8px 16px;
-  align-items: start;
-  padding: 16px 0;
-}
-
-.hours > li + li {
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -228,33 +353,79 @@
   padding-bottom: 0;
 }
 
-.hours-day,
-.hours-ranges > .muted {
-  padding: 10px 0;
-}
-
 .hours-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .hours-ranges {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .hours-range {
   display: flex;
   align-items: center;
-  gap: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.875rem;
+  transition: border-color var(--move);
 }
 
+.hours-range:hover {
+  border-color: var(--ink);
+}
+
+/* The box around both times is the field, so the lists inside need no box of their own. */
 .hours-range select {
-  max-width: 136px;
+  width: auto;
+  min-height: 42px;
+  padding: 8px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
 
-.hours .day-strip {
-  grid-column: 2;
-  margin-top: 4px;
+.hours-range select:hover {
+  background: var(--page);
+}
+
+.hours-range button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+}
+
+.hours-range button:hover {
+  color: var(--ink);
+}
+
+.hours-range .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.hours-tools {
+  display: flex;
+}
+
+.hours-tools .icon-button {
+  width: 40px;
 }
 
 .icon-button {
@@ -275,17 +446,28 @@
   color: var(--ink);
 }
 
-.save-bar {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  /* Lines up with the fields, not with the text beside them. */
-  margin-left: 296px;
-  padding: 16px 0;
-  background: var(--page);
+/* A checkbox that looks like a switch. Yellow is on, because then the day is free. */
+.switch {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  margin: 0;
+  min-height: 0;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: radial-gradient(circle, var(--field-line) 6px, transparent 6.5px) no-repeat 0 50% /
+    18px 18px;
+  cursor: pointer;
+  transition: background-color var(--move), background-position var(--move);
+}
+
+.switch:checked {
+  border-color: var(--ink);
+  background-color: var(--free);
+  background-image: radial-gradient(circle, var(--ink) 6px, transparent 6.5px);
+  background-position: 100% 50%;
 }
 
 .days-off li {
@@ -294,25 +476,50 @@
   align-items: center;
   gap: 16px;
   padding: 8px 0;
+  border-top: 1px solid var(--line);
   font-weight: 600;
 }
 
-.days-off li + li {
-  border-top: 1px solid var(--line);
+.days-off-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 16px;
+  align-items: end;
 }
 
 @media (max-width: 860px) {
   .share,
-  .setting {
+  .availability {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .setting-about {
-    padding-top: 0;
+  /* The panel splits in two: the week goes on top, the save bar follows at the bottom. */
+  .availability > aside {
+    display: contents;
+  }
+
+  .week {
+    border-radius: var(--radius-card);
+    background: var(--ink);
+    color: #fff;
   }
 
   .save-bar {
-    margin-left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    bottom: 8px;
+    order: 1;
+    padding: 16px;
+    border: 0;
+    border-radius: 16px;
+  }
+
+  /* Nothing to save, so nothing in the way. */
+  .save-bar.is-idle {
+    display: none;
   }
 }
 
@@ -364,24 +571,40 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  /* The add button stays next to the day's name, with the hours below. */
-  .hours-ranges,
-  .hours .day-strip {
+  /* The buttons stay next to the day's name, with the hours below. */
+  .hours-ranges {
     grid-column: 1 / -1;
     grid-row: 2;
   }
 
-  .hours .day-strip {
-    grid-row: 3;
+  .hours-range {
+    flex: 1 0 100%;
   }
 
   .field-pair {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Safari zooms in on fields with text smaller than 16. */
   .hours-range select {
     flex: 1;
-    min-width: 0;
+    font-size: 1rem;
+  }
+
+  .hours-range button {
+    width: 44px;
+  }
+
+  .days-off-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field-inline {
+    width: 100%;
+  }
+
+  .field-inline select {
     max-width: none;
+    font-size: 1rem;
   }
 }

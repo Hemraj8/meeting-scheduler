@@ -1,5 +1,6 @@
 import { and, asc, eq, gte } from 'drizzle-orm';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { DaysOffEditor } from '@/components/days-off-editor';
 import { HostHeader } from '@/components/host-header';
 import { SettingsForm } from '@/components/settings-form';
@@ -34,7 +35,10 @@ export default async function SettingsPage() {
     <div className="page">
       <HostHeader current="settings" />
       <main className="stack-large">
-        <h1>Availability</h1>
+        <div className="section-head">
+          <h1>Availability</h1>
+          <Link href={`/book/${host.slug}`}>See what guests see</Link>
+        </div>
         <SettingsForm
           saved={{
             meetingTitle: host.meetingTitle,
@@ -45,8 +49,9 @@ export default async function SettingsPage() {
             hours,
           }}
           timeZones={listTimeZones()}
-        />
-        <DaysOffEditor daysOff={upcomingDaysOff} today={today} />
+        >
+          <DaysOffEditor daysOff={upcomingDaysOff} today={today} />
+        </SettingsForm>
       </main>
     </div>
   );
