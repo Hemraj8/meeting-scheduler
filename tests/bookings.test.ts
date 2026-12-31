@@ -135,6 +135,33 @@ describe('moveBooking', () => {
     expect(moved.endsAt.getTime() - moved.startsAt.getTime()).toBe(30 * 60_000);
   });
 
+  it('offers times that fit the length it was booked with', async () => {
+    const { id } = await bookFirstFreeSlot();
+    const [moving] = await db.select().from(bookings).where(eq(bookings.id, id));
+    const slots = await getFreeSlotsForHost({ ...host, meetingMinutes: 60 }, { moving });
+    // Half past only exists for a 30-minute meeting. One of 60 minutes starts on the hour.
+    // (The host is in India, so their half past is a full hour in UTC.)
+    expect(slots.some((slot) => slot.getUTCMinutes() === 0)).toBe(true);
+  });
+
+  it('refuses to move or cancel a meeting that has started', async () => {
+    const [{ id }] = await db
+      .insert(bookings)
+      .values({
+        ...guest,
+        hostId: host.id,
+        startsAt: new Date(Date.now() - 10 * 60_000),
+        endsAt: new Date(Date.now() + 20 * 60_000),
+      })
+      .returning();
+    const [next] = await getFreeSlotsForHost(host);
+
+    expect(await moveBooking(id, next)).toEqual({ ok: false });
+    await cancelBooking(id);
+    const [unchanged] = await db.select().from(bookings).where(eq(bookings.id, id));
+    expect(unchanged.cancelledAt).toBeNull();
+  });
+
   it('refuses to move a cancelled meeting', async () => {
     const { id } = await bookFirstFreeSlot();
     const [next] = await getFreeSlotsForHost(host);
