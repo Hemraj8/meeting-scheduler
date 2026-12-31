@@ -15,7 +15,7 @@ type Props = {
   timeZones: string[];
   /** Everyone who joins besides the visitor, so the visitor sees the time on their clocks. */
   others: Person[];
-  /** Shown above the list of times, for example when a time was just taken. */
+  /** Shown above the calendar, for example when a time was just taken. */
   message?: React.ReactNode;
   /** What to show once a time is chosen: the rest of the form. */
   children: (slot: string, timeZone: string) => React.ReactNode;
@@ -76,6 +76,8 @@ export function TimePicker({
 
   return (
     <div className={slot ? 'picker has-time' : 'picker'}>
+      {/* Above the calendar, because on a phone the times start below the screen. */}
+      {!slot && message && <div className="picker-message">{message}</div>}
       <div className="picker-days stack-large">
         <MonthCalendar
           month={month}
@@ -116,7 +118,6 @@ export function TimePicker({
       ) : (
         <div className="stack">
           <h2>{formatDay(slotsByDay.get(day)![0], timeZone)}</h2>
-          {message}
           <div className="times">
             {groupByPartOfDay(slotsByDay.get(day)!, timeZone).map(({ name, times }) => (
               <section key={name}>

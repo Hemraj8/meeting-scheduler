@@ -19,7 +19,7 @@ export function MoveForm({ bookingId, ...pickerProps }: Props) {
   const [state, formAction, isPending] = useActionState(move.bind(null, bookingId), {});
 
   return (
-    <TimePicker {...pickerProps} message={<FormMessage state={state} />}>
+    <TimePicker {...pickerProps} message={state.error && <FormMessage state={state} />}>
       {(slot) => (
         <form action={formAction}>
           <input type="hidden" name="startsAt" value={slot} />
