@@ -69,9 +69,11 @@ leaves a gap in which a second guest can do the same. A Postgres exclusion const
 closes it. It compares time ranges, because 10:00–10:30 and 10:15–10:45 clash even
 though they start at different times.
 
-**Bookings of one host are saved one after another.** With only the constraint, guests
+**Bookings of one host are saved one after another.** Saving locks the host's row, then
+checks the time, then writes. The constraint alone isn't enough for two reasons. Guests
 who raced for a slot made Postgres wait a second on each deadlock, and a test with 20
-guests ran into its 5-second limit. Locking the host's row while saving fixed that.
+guests ran into its 5-second limit. And two neighbouring meetings can break the host's
+gap without overlapping.
 
 **The booking's address is the guest's key.** Guests have no account, so whoever has
 the random address of a booking can see and cancel it. That suits a meeting. It
@@ -86,7 +88,7 @@ per form that checks the input and saves it.
 ### Choices the brief left open
 
 - Guests can book up to 60 days ahead, with at least one hour of notice.
-- Meetings follow each other without a gap. There is no buffer setting.
+- A gap between meetings counts before and after each one. It starts at none.
 - A new host starts with Monday to Friday, 9:00 to 17:00, so the link works at once.
 - Changing the hours or the meeting length doesn't touch meetings that are booked.
 - The host's title and place are shown as they are now, so a new video link reaches

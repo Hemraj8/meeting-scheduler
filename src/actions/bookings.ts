@@ -30,7 +30,7 @@ export async function book(
   const [host] = await db.select().from(hosts).where(eq(hosts.slug, slug));
   if (!host) return { error: 'This booking link no longer works.' };
 
-  const result = await createBooking(host, { startsAt, guestName, guestEmail, guestTimeZone, note });
+  const result = await createBooking(host.id, { startsAt, guestName, guestEmail, guestTimeZone, note });
   if (!result.ok) {
     refresh(); // loads the free times again, without the one that is gone
     return { error: 'That time is no longer free. Please pick another one.', isTimeTaken: true };

@@ -13,16 +13,21 @@ export type NewBooking = {
 
 export type BookingResult = { ok: true; bookingId: string } | { ok: false };
 
-export async function getFreeSlotsForHost(host: Host, now = new Date()): Promise<Date[]> {
-  const [hours, busy] = await Promise.all([
-    db.select().from(weeklyHours).where(eq(weeklyHours.hostId, host.id)),
-    db
-      .select({ startsAt: bookings.startsAt, endsAt: bookings.endsAt })
-      .from(bookings)
-      .where(
-        and(eq(bookings.hostId, host.id), isNull(bookings.cancelledAt), gt(bookings.endsAt, now)),
-      ),
-  ]);
+// Either the normal connection or an open transaction.
+type Connection = Pick<typeof db, 'select'>;
+
+export async function getFreeSlotsForHost(host: Host, connection: Connection = db): Promise<Date[]> {
+  const now = new Date();
+  // Bookings that ended a moment ago still count, because of the gap after them.
+  const gapAgo = new Date(now.getTime() - host.gapMinutes * 60_000);
+
+  const hours = await connection.select().from(weeklyHours).where(eq(weeklyHours.hostId, host.id));
+  const busy = await connection
+    .select({ startsAt: bookings.startsAt, endsAt: bookings.endsAt })
+    .from(bookings)
+    .where(
+      and(eq(bookings.hostId, host.id), isNull(bookings.cancelledAt), gt(bookings.endsAt, gapAgo)),
+    );
 
   return getFreeSlots({
     hours,
@@ -30,39 +35,53 @@ export async function getFreeSlotsForHost(host: Host, now = new Date()): Promise
     now,
     timeZone: host.timeZone,
     meetingMinutes: host.meetingMinutes,
+    gapMinutes: host.gapMinutes,
   });
 }
 
 /** Saves a booking, or returns ok: false if that time isn't free. */
-export async function createBooking(host: Host, booking: NewBooking): Promise<BookingResult> {
-  // The time comes from the guest's browser, so it could be anything, or the page
-  // could have been open for an hour. Only accept a time we would offer right now.
-  const freeSlots = await getFreeSlotsForHost(host);
-  const isOffered = freeSlots.some((slot) => slot.getTime() === booking.startsAt.getTime());
-  if (!isOffered) return { ok: false };
-
-  const endsAt = new Date(booking.startsAt.getTime() + host.meetingMinutes * 60_000);
-
+export async function createBooking(hostId: string, booking: NewBooking): Promise<BookingResult> {
   try {
     return await db.transaction(async (tx) => {
-      // Locks the host's row, so guests of the same host save one after another.
-      // Without this, inserts for the same time wait on each other (a deadlock), and
-      // Postgres needs a second to untangle each one.
-      await tx.select({ id: hosts.id }).from(hosts).where(eq(hosts.id, host.id)).for('update');
+      const host = await lockHost(tx, hostId);
+
+      // The time comes from the guest's browser, so it could be anything, or the page
+      // could have been open for an hour. Only accept a time we would offer right now.
+      const freeSlots = await getFreeSlotsForHost(host, tx);
+      if (!includesTime(freeSlots, booking.startsAt)) return { ok: false };
 
       const [saved] = await tx
         .insert(bookings)
-        .values({ ...booking, hostId: host.id, endsAt })
+        .values({ ...booking, hostId, endsAt: endOfMeeting(host, booking.startsAt) })
         .returning({ id: bookings.id });
       return { ok: true, bookingId: saved.id };
     });
   } catch (error) {
-    // Another guest can book between the check above and this insert. The database
-    // rule catches that.
+    // The lock should make this impossible. The database rule is the safety net, in
+    // case other code ever saves a booking without the lock.
     if (isOverlapError(error)) return { ok: false };
     throw error;
   }
 }
+
+/**
+ * Locks the host's row until the transaction ends, so changes to one host's bookings
+ * happen one after another. Nobody can take the time between our check and our save.
+ *
+ * Without it, inserts for the same time also wait on each other (a deadlock), and
+ * Postgres needs a second to untangle each one.
+ */
+async function lockHost(tx: Connection, hostId: string): Promise<Host> {
+  const [host] = await tx.select().from(hosts).where(eq(hosts.id, hostId)).for('update');
+  if (!host) throw new Error(`Host ${hostId} doesn't exist`);
+  return host;
+}
+
+const includesTime = (slots: Date[], time: Date) =>
+  slots.some((slot) => slot.getTime() === time.getTime());
+
+const endOfMeeting = (host: Host, startsAt: Date) =>
+  new Date(startsAt.getTime() + host.meetingMinutes * 60_000);
 
 export async function getBooking(id: string) {
   // Postgres throws on an id that isn't a UUID. For us that is just "not found".

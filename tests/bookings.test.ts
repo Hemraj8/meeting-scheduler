@@ -46,7 +46,7 @@ afterAll(() => db.delete(hosts).where(eq(hosts.id, host.id)));
 describe('createBooking', () => {
   it('books a free slot and stops offering it', async () => {
     const [startsAt] = await getFreeSlotsForHost(host);
-    expect(await createBooking(host, { ...guest, startsAt })).toMatchObject({ ok: true });
+    expect(await createBooking(host.id, { ...guest, startsAt })).toMatchObject({ ok: true });
 
     const after = await getFreeSlotsForHost(host);
     expect(after).not.toContainEqual(startsAt);
@@ -55,29 +55,40 @@ describe('createBooking', () => {
   it('gives a slot to exactly one of 20 guests who book at the same moment', async () => {
     const [startsAt] = await getFreeSlotsForHost(host);
     const results = await Promise.all(
-      Array.from({ length: 20 }, () => createBooking(host, { ...guest, startsAt })),
+      Array.from({ length: 20 }, () => createBooking(host.id, { ...guest, startsAt })),
     );
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+  });
+
+  it('keeps the gap when two guests book neighbouring slots at the same moment', async () => {
+    await db.update(hosts).set({ gapMinutes: 10 }).where(eq(hosts.id, host.id));
+    const [first, second] = await getFreeSlotsForHost(host);
+    const results = await Promise.all(
+      [first, second].map((startsAt) => createBooking(host.id, { ...guest, startsAt })),
+    );
+    await db.update(hosts).set({ gapMinutes: 0 }).where(eq(hosts.id, host.id));
+    // The two don't overlap, so the database rule alone would let both in.
     expect(results.filter((result) => result.ok)).toHaveLength(1);
   });
 
   it('refuses a time the host never offered', async () => {
     const [first] = await getFreeSlotsForHost(host);
     const startsAt = new Date(first.getTime() + 7 * 60_000);
-    expect(await createBooking(host, { ...guest, startsAt })).toEqual({ ok: false });
+    expect(await createBooking(host.id, { ...guest, startsAt })).toEqual({ ok: false });
   });
 
   it('refuses a time in the past', async () => {
     const startsAt = new Date('2020-01-06T09:00:00Z');
-    expect(await createBooking(host, { ...guest, startsAt })).toEqual({ ok: false });
+    expect(await createBooking(host.id, { ...guest, startsAt })).toEqual({ ok: false });
   });
 
   it('frees the slot again after a cancellation', async () => {
     const [startsAt] = await getFreeSlotsForHost(host);
-    const first = await createBooking(host, { ...guest, startsAt });
+    const first = await createBooking(host.id, { ...guest, startsAt });
     if (!first.ok) throw new Error('The first booking should have worked');
 
     await cancelBooking(first.bookingId);
-    expect(await createBooking(host, { ...guest, startsAt })).toMatchObject({ ok: true });
+    expect(await createBooking(host.id, { ...guest, startsAt })).toMatchObject({ ok: true });
   });
 });
 

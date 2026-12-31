@@ -14,6 +14,7 @@ type SlotOptions = {
   hours: HoursRange[];
   timeZone: string;
   meetingMinutes: number;
+  gapMinutes: number;
   busy: BusyTime[];
   now: Date;
 };
@@ -25,10 +26,12 @@ type SlotOptions = {
  * into exact moments. Doing that per date, and not once for the whole week, is
  * what keeps "9:00" at 9:00 when the clocks change.
  */
-export function getFreeSlots({ hours, timeZone, meetingMinutes, busy, now }: SlotOptions): Date[] {
+export function getFreeSlots(options: SlotOptions): Date[] {
+  const { hours, timeZone, meetingMinutes, gapMinutes, busy, now } = options;
   const firstDay = DateTime.fromJSDate(now, { zone: timeZone }).startOf('day');
   const earliestStart = now.getTime() + MINIMUM_NOTICE_MINUTES * 60_000;
   const meetingLength = meetingMinutes * 60_000;
+  const gap = gapMinutes * 60_000;
   const slots: Date[] = [];
 
   for (let offset = 0; offset < BOOKING_WINDOW_DAYS; offset++) {
@@ -44,9 +47,13 @@ export function getFreeSlots({ hours, timeZone, meetingMinutes, busy, now }: Slo
       // A meeting has to finish inside the range, so 9:00-10:15 with 30 minute
       // meetings gives 9:00 and 9:30, not 10:00.
       while (start + meetingLength <= rangeEnd) {
-        const slot = { startsAt: new Date(start), endsAt: new Date(start + meetingLength) };
-        const isTaken = busy.some((booking) => overlaps(slot, booking));
-        if (start >= earliestStart && !isTaken) slots.push(slot.startsAt);
+        // The gap counts on both sides, so the time we check is wider than the meeting.
+        const needed = {
+          startsAt: new Date(start - gap),
+          endsAt: new Date(start + meetingLength + gap),
+        };
+        const isTaken = busy.some((booking) => overlaps(needed, booking));
+        if (start >= earliestStart && !isTaken) slots.push(new Date(start));
         start += meetingLength;
       }
     }

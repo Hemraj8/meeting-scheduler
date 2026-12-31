@@ -13,6 +13,8 @@ export const hosts = pgTable('hosts', {
   timeZone: text('time_zone').notNull(),
   meetingTitle: text('meeting_title').notNull(),
   meetingMinutes: integer('meeting_minutes').notNull().default(30),
+  // Free time to keep before and after every meeting.
+  gapMinutes: integer('gap_minutes').notNull().default(0),
   // A video link, a phone number or an address, in the host's own words.
   meetingPlace: text('meeting_place').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

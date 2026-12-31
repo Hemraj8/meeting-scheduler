@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useState } from 'react';
 import { saveSettings } from '@/actions/settings';
 import type { HoursRange } from '@/lib/slots';
-import { MEETING_LENGTHS } from '@/lib/weekly-hours';
+import { GAP_LENGTHS, MEETING_LENGTHS } from '@/lib/weekly-hours';
 import { FormMessage } from './form-message';
 import { HoursEditor } from './hours-editor';
 import { SubmitButton } from './submit-button';
@@ -13,6 +13,7 @@ type Settings = {
   meetingTitle: string;
   meetingPlace: string;
   meetingMinutes: number;
+  gapMinutes: number;
   timeZone: string;
   hours: HoursRange[];
 };
@@ -74,6 +75,21 @@ export function SettingsForm({ saved, timeZones }: { saved: Settings; timeZones:
             ))}
           </select>
           <p className="hint">Meetings that are already booked keep their length.</p>
+        </div>
+        <div className="field">
+          <label htmlFor="gapMinutes">Gap between meetings</label>
+          <select
+            id="gapMinutes"
+            name="gapMinutes"
+            value={settings.gapMinutes}
+            onChange={(e) => change({ gapMinutes: Number(e.target.value) })}
+          >
+            {GAP_LENGTHS.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes === 0 ? 'No gap' : `${minutes} minutes`}
+              </option>
+            ))}
+          </select>
         </div>
       </section>
 

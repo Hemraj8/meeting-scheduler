@@ -11,6 +11,7 @@ export const WEEKDAYS = [
 ];
 
 export const MEETING_LENGTHS = [15, 30, 45, 60, 90];
+export const GAP_LENGTHS = [0, 5, 10, 15, 30];
 
 /** What a new host starts with, so their link works right away. */
 export const DEFAULT_HOURS: HoursRange[] = [1, 2, 3, 4, 5].map((weekday) => ({
