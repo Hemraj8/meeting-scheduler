@@ -3,19 +3,20 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { CancelButton } from '@/components/cancel-button';
 import { CopyLink } from '@/components/copy-link';
+import { DayStrip } from '@/components/day-strip';
 import { HostHeader } from '@/components/host-header';
 import type { Booking } from '@/db/schema';
 import { getFreeSlotsForHost, getUpcomingBookings } from '@/lib/bookings';
-import { dayKey, formatDay, formatTimeRange } from '@/lib/format';
+import { dayKey, formatDayParts, formatTime } from '@/lib/format';
 import { requireHost } from '@/lib/session';
-import { zoneLabel } from '@/lib/time-zones';
+import { cityOf, zoneLabel } from '@/lib/time-zones';
 
 export const metadata: Metadata = { title: 'Meetings' };
 
 export default async function DashboardPage() {
   const host = await requireHost();
   const upcoming = await getUpcomingBookings(host.id);
-  const freeSlots = await getFreeSlotsForHost(host);
+  const hasFreeTimes = (await getFreeSlotsForHost(host)).length > 0;
 
   const requestHeaders = await headers();
   const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http';
@@ -27,34 +28,49 @@ export default async function DashboardPage() {
       <main className="stack-large">
         <h1>Meetings</h1>
 
-        <section className="card stack">
-          <h2>Your link</h2>
+        <section className="share">
+          <div>
+            <h2>Your link</h2>
+            <p className="muted">
+              {host.meetingTitle}, {host.meetingMinutes} minutes.{' '}
+              <Link href={`/book/${host.slug}`}>See what guests see</Link>
+            </p>
+          </div>
           <CopyLink url={url} />
-          <p className="muted">
-            {host.meetingTitle}, {host.meetingMinutes} minutes.{' '}
-            <Link href={`/book/${host.slug}`}>See what guests see</Link>
-          </p>
-          {freeSlots.length === 0 && (
-            <p className="message">
-              Guests see no free times right now. <Link href="/settings">Check your hours</Link>
-            </p>
-          )}
-          {!host.meetingPlace && (
-            <p className="message">
-              Guests don’t know where to meet you yet. <Link href="/settings">Add a video link or address</Link>
-            </p>
+          {(!hasFreeTimes || !host.meetingPlace) && (
+            <div className="share-warnings">
+              {!hasFreeTimes && (
+                <p className="message">
+                  Guests see no free times right now. <Link href="/settings">Check your hours</Link>
+                </p>
+              )}
+              {!host.meetingPlace && (
+                <p className="message">
+                  Guests don’t know where to meet you yet.{' '}
+                  <Link href="/settings">Add a video link or address</Link>
+                </p>
+              )}
+            </div>
           )}
         </section>
 
         <section className="stack">
-          <h2>Coming up</h2>
+          <div className="section-head">
+            <h2>Coming up</h2>
+            {upcoming.length > 0 && (
+              <p className="hint">Times are in {zoneLabel(host.timeZone)}</p>
+            )}
+          </div>
           {upcoming.length === 0 ? (
-            <p className="muted">Nothing booked yet. Share your link and meetings will show up here.</p>
+            <div className="empty">
+              <DayStrip free={[{ startMinute: 9 * 60, endMinute: 17 * 60 }]} />
+              <h3>Nothing booked yet</h3>
+              <p className="muted">Share your link and meetings will show up here.</p>
+            </div>
           ) : (
-            <>
-              <p className="muted">Times are in {zoneLabel(host.timeZone)}.</p>
-              <BookingList bookings={upcoming} timeZone={host.timeZone} />
-            </>
+            groupByDay(upcoming, host.timeZone).map((bookings) => (
+              <BookingDay key={bookings[0].id} bookings={bookings} timeZone={host.timeZone} />
+            ))
           )}
         </section>
       </main>
@@ -62,36 +78,50 @@ export default async function DashboardPage() {
   );
 }
 
-function BookingList({ bookings, timeZone }: { bookings: Booking[]; timeZone: string }) {
+function groupByDay(bookings: Booking[], timeZone: string): Booking[][] {
+  const days = new Map<string, Booking[]>();
+  for (const booking of bookings) {
+    const day = dayKey(booking.startsAt, timeZone);
+    days.set(day, [...(days.get(day) ?? []), booking]);
+  }
+  return [...days.values()];
+}
+
+function BookingDay({ bookings, timeZone }: { bookings: Booking[]; timeZone: string }) {
+  const { weekday, number, month } = formatDayParts(bookings[0].startsAt, timeZone);
   return (
-    <ul className="booking-list">
-      {bookings.map((booking, i) => {
-        const isNewDay =
-          i === 0 ||
-          dayKey(booking.startsAt, timeZone) !== dayKey(bookings[i - 1].startsAt, timeZone);
-        return (
-          <li key={booking.id} className={booking.cancelledAt ? 'is-cancelled' : undefined}>
-            {isNewDay && <h3>{formatDay(booking.startsAt, timeZone)}</h3>}
-            <div className="booking-row">
-              <span className="booking-time">
-                {formatTimeRange(booking.startsAt, booking.endsAt, timeZone)}
-              </span>
-              <div>
-                <Link href={`/booking/${booking.id}`}>{booking.guestName}</Link>
-                <p className="muted">
-                  {booking.guestEmail}, in {zoneLabel(booking.guestTimeZone)}
-                </p>
-                {booking.note && <p className="note">{booking.note}</p>}
-              </div>
-              {booking.cancelledAt ? (
-                <span className="tag">Cancelled</span>
-              ) : (
-                <CancelButton bookingId={booking.id} />
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="booking-day">
+      <h3 className="booking-date">
+        {weekday} <strong>{number}</strong> {month}
+      </h3>
+      <ul className="booking-rows">
+        {bookings.map((booking) => (
+          <BookingRow key={booking.id} booking={booking} timeZone={timeZone} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BookingRow({ booking, timeZone }: { booking: Booking; timeZone: string }) {
+  const isCancelled = booking.cancelledAt !== null;
+  return (
+    <li className={isCancelled ? 'booking-row is-cancelled' : 'booking-row'}>
+      <p className="booking-time">
+        {formatTime(booking.startsAt, timeZone)}
+        <span>until {formatTime(booking.endsAt, timeZone)}</span>
+      </p>
+      <div>
+        <Link href={`/booking/${booking.id}`} className="booking-guest">
+          {booking.guestName}
+        </Link>
+        <p className="hint">
+          {booking.guestEmail}, {formatTime(booking.startsAt, booking.guestTimeZone)} in{' '}
+          {cityOf(booking.guestTimeZone)}
+        </p>
+        {booking.note && <p className="note">{booking.note}</p>}
+      </div>
+      {isCancelled ? <span className="tag">Cancelled</span> : <CancelButton bookingId={booking.id} />}
+    </li>
   );
 }
