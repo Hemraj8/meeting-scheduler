@@ -1,0 +1,10 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.DS_Store
+
+# Real settings live in .env. Only the example file is committed.
+.env*
+!.env.example
