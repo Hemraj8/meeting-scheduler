@@ -55,7 +55,8 @@ export function DaysOffEditor({ daysOff, today }: Props) {
         </div>
         <SubmitButton isPending={isPending}>Block these days</SubmitButton>
       </form>
-      <FormMessage state={state} />
+      {/* "Blocked" would be wrong once the last day off is removed again. */}
+      {(state.error || daysOff.length > 0) && <FormMessage state={state} />}
     </section>
   );
 }

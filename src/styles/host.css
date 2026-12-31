@@ -246,7 +246,7 @@
   grid-template-columns: 32px minmax(0, 1fr) 48px;
   gap: 12px;
   align-items: center;
-  padding: 6px 0;
+  padding: 4px 0;
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -291,11 +291,16 @@
 }
 
 .save-bar .button {
+  background: #41444e;
+}
+
+/* Yellow only when there is something to save. */
+.save-bar.is-changed .button {
   background: var(--free);
   color: var(--ink);
 }
 
-.save-bar .button:hover {
+.save-bar.is-changed .button:hover {
   background: #ffc400;
 }
 
@@ -386,7 +391,7 @@
 .hours-range select {
   width: auto;
   min-height: 42px;
-  padding: 8px 6px;
+  padding: 8px 4px 8px 8px;
   border: 0;
   background: none;
   color: var(--ink);
@@ -488,7 +493,13 @@
 }
 
 @media (max-width: 860px) {
-  .share,
+  .share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Below this, two ranges no longer fit on one line beside the panel. */
+@media (max-width: 1040px) {
   .availability {
     grid-template-columns: minmax(0, 1fr);
   }

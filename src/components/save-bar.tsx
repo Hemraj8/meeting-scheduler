@@ -17,8 +17,12 @@ type Props = {
 export function SaveBar({ formId, state, problem, isChanged, isPending, onDiscard }: Props) {
   const error = isChanged ? (problem ?? state.error) : undefined;
 
+  let look = 'save-bar';
+  if (isChanged) look += ' is-changed';
+  else if (!state.success) look += ' is-idle';
+
   return (
-    <div className={isChanged || state.success ? 'save-bar' : 'save-bar is-idle'}>
+    <div className={look}>
       {error ? (
         <FormMessage state={{ error }} />
       ) : (
