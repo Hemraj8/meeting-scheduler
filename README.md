@@ -50,7 +50,7 @@ src/lib/          the logic: free times, bookings, sign-in, date formatting
 src/styles/       plain CSS: the shared base, then one file per area
 src/db/           tables, connection and demo data
 drizzle/          the SQL that builds the database, in order
-tests/            free times, bookings, weekly hours and the calendar file
+tests/            free times, bookings, forms, sign-in, dates and the calendar file
 ```
 
 When a guest opens a link, the server loads the host's weekly hours, days off and
