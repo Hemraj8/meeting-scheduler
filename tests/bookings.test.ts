@@ -124,6 +124,17 @@ describe('moveBooking', () => {
     expect(results.filter((result) => result.ok)).toHaveLength(1);
   });
 
+  it('keeps the length it was booked with, also after the host changes it', async () => {
+    const { id } = await bookFirstFreeSlot();
+    await db.update(hosts).set({ meetingMinutes: 60 }).where(eq(hosts.id, host.id));
+    const [next] = await getFreeSlotsForHost({ ...host, meetingMinutes: 60 });
+
+    expect(await moveBooking(id, next)).toEqual({ ok: true, bookingId: id });
+    await db.update(hosts).set({ meetingMinutes: 30 }).where(eq(hosts.id, host.id));
+    const [moved] = await db.select().from(bookings).where(eq(bookings.id, id));
+    expect(moved.endsAt.getTime() - moved.startsAt.getTime()).toBe(30 * 60_000);
+  });
+
   it('refuses to move a cancelled meeting', async () => {
     const { id } = await bookFirstFreeSlot();
     const [next] = await getFreeSlotsForHost(host);
