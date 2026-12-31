@@ -120,10 +120,13 @@ icons are from Phosphor (MIT).
 
 The app runs anywhere that runs Next.js, with any Postgres. For Vercel and Neon:
 
-1. Create a Neon database and copy its pooled connection string.
-2. Import the repository in Vercel and set `DATABASE_URL` to that string.
-3. From your machine, with the same `DATABASE_URL` in `.env`, run `npm run db:migrate`
-   and `npm run db:seed`.
+1. Import the repository in Vercel.
+2. In the project's Storage tab, create a Neon database in Singapore and connect it. This
+   sets `DATABASE_URL`. `vercel.json` runs the app in Singapore too, because every page asks
+   the database a few questions and each one would otherwise cross an ocean.
+3. From your machine, with the database's address as `DATABASE_URL`, run
+   `npm run db:migrate` and `npm run db:seed`.
+4. Deploy again.
 
 ## AI use
 
