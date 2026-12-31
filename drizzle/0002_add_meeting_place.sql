@@ -1,0 +1,1 @@
+ALTER TABLE "hosts" ADD COLUMN "meeting_place" text DEFAULT '' NOT NULL;

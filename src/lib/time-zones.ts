@@ -22,6 +22,7 @@ export function getBrowserTimeZone(): string {
   return currentName(Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
-export const ALL_TIME_ZONES = [
-  ...new Set(['UTC', ...Intl.supportedValuesOf('timeZone').map(currentName)]),
-].sort();
+export function listTimeZones(): string[] {
+  const zones = Intl.supportedValuesOf('timeZone').map(currentName);
+  return [...new Set(['UTC', ...zones])].sort();
+}

@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '@/db';
 import { bookings, hosts, weeklyHours, type Host } from '@/db/schema';
 import { getFreeSlots } from './slots';
@@ -74,6 +74,15 @@ export async function getBooking(id: string) {
     .innerJoin(hosts, eq(hosts.id, bookings.hostId))
     .where(eq(bookings.id, id));
   return row;
+}
+
+/** Meetings that haven't ended, soonest first. Includes cancelled ones, so the host notices. */
+export function getUpcomingBookings(hostId: string) {
+  return db
+    .select()
+    .from(bookings)
+    .where(and(eq(bookings.hostId, hostId), gt(bookings.endsAt, new Date())))
+    .orderBy(asc(bookings.startsAt));
 }
 
 /** Cancels a meeting that hasn't started. The row stays, so the host can still see it. */
