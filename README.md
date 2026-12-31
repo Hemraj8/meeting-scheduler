@@ -1,0 +1,120 @@
+# Meeting scheduler
+
+A host says when they are free and shares one link. A guest opens it, sees the free
+times on their own clock, and books one. No account needed for guests.
+
+The one-page plan behind it is in [docs/PRD.md](docs/PRD.md).
+
+## Run it
+
+You need Node.js 20.12 or newer, and Docker for the database.
+
+```bash
+cp .env.example .env
+docker compose up -d --wait   # starts Postgres on port 5433
+npm install
+npm run db:migrate            # creates the tables
+npm run db:seed               # adds a demo host with two meetings
+npm run dev
+```
+
+Open <http://localhost:3000>. The demo account is made up:
+
+| | |
+| --- | --- |
+| Email | `maya@example.com` |
+| Password | `demo-maya-2027` |
+| Guest link | <http://localhost:3000/book/maya> |
+
+No Docker? Put the address of any empty Postgres database (13 or newer) in `.env`.
+
+```bash
+npm test             # uses the database from .env, and cleans up after itself
+npm run lint
+npm run typecheck
+```
+
+## How it works
+
+```text
+src/app/          pages, and one route that returns the calendar file
+src/actions/      what the forms call on the server: check the input, then save
+src/components/   the interactive parts of the pages
+src/lib/          the logic: free times, bookings, sign-in, date formatting
+src/db/           tables, connection and demo data
+drizzle/          the SQL that builds the database, in order
+tests/            free times, bookings, weekly hours and the calendar file
+```
+
+When a guest opens a link, the server loads the host's weekly hours and existing
+bookings, and [`src/lib/slots.ts`](src/lib/slots.ts) turns them into a list of free
+moments. The browser groups those by day in the guest's time zone. When the guest
+books, the server works the list out again, checks that the chosen time is on it, and
+saves the booking.
+
+## Main decisions
+
+**Weekly hours are local time, bookings are exact moments.** A host who is free at
+9:00 means 9:00 on their clock, all year. In New York that is 14:00 UTC in winter and
+13:00 in summer, so storing it as UTC would be wrong for half the year. Hours are
+stored as minutes on the host's clock plus a zone name such as `America/New_York`. A
+booking is one moment that never moves, so it is stored in UTC.
+
+**The database refuses overlapping bookings.** Checking "is it free?" and then saving
+leaves a gap in which a second guest can do the same. A Postgres exclusion constraint
+closes it. It compares time ranges, because 10:00–10:30 and 10:15–10:45 clash even
+though they start at different times.
+
+**Bookings of one host are saved one after another.** With only the constraint, guests
+who raced for a slot made Postgres wait a second on each deadlock, and a test with 20
+guests took over 5 seconds. Locking the host's row while saving fixed that.
+
+**The booking's address is the guest's key.** Guests have no account, so whoever has
+the random address of a booking can see and cancel it. That suits a meeting. It
+wouldn't suit anything more sensitive.
+
+**No API routes for the forms.** They use Next.js server actions, so there is one place
+per form that checks the input and saves it.
+
+**Few dependencies.** Next.js, Drizzle (queries), `pg` (the Postgres driver) and Luxon
+(time zones). Password hashing uses Node's built-in scrypt.
+
+### Choices the brief left open
+
+- Guests can book up to 60 days ahead, with at least one hour of notice.
+- Meetings follow each other without a gap. There is no buffer setting.
+- A new host starts with Monday to Friday, 9:00 to 17:00, so the link works at once.
+- Changing the hours or the meeting length doesn't touch meetings that are booked.
+- The host's title and place are shown as they are now, so a new video link reaches
+  guests who booked earlier.
+
+## What doesn't work yet
+
+- **No emails.** Guests have to save the confirmation page or the calendar file, and
+  hosts only learn about bookings and cancellations on their page.
+- **No Google or Outlook sync.** The app doesn't know about meetings made elsewhere.
+- **No days off.** Hosts can change their weekly hours, but can't block one date.
+- **No rescheduling in one step.** Cancel, then book again.
+- **One kind of meeting per host.**
+- **No limit on sign-in attempts or bookings**, and no "forgot my password". Both are
+  needed before real use.
+- **Ranges can't cross midnight.** 22:00 to 2:00 has to be entered as two ranges, and no
+  meeting is offered across midnight itself.
+- **On the day clocks go back**, the repeated hour shows the same time twice in the list.
+
+## Put it online
+
+The app runs anywhere that runs Next.js, with any Postgres. For Vercel and Neon:
+
+1. Create a Neon database and copy its pooled connection string.
+2. Import the repository in Vercel and set `DATABASE_URL` to that string.
+3. From your machine, with the same `DATABASE_URL` in `.env`, run `npm run db:migrate`
+   and `npm run db:seed`.
+
+## AI use
+
+I used Claude Code (Anthropic's Claude Opus) for most of this project: planning,
+writing the code, tests and documents, and trying the app in a browser. I chose the
+direction and approved the plan before it was built.
+
+I didn't start from a template, tutorial or other repository.
