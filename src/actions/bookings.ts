@@ -5,7 +5,7 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db } from '@/db';
 import { hosts } from '@/db/schema';
-import { cancelBooking, createBooking } from '@/lib/bookings';
+import { cancelBooking, createBooking, moveBooking } from '@/lib/bookings';
 import { looksLikeEmail, readText, type FormState } from '@/lib/form';
 import { isTimeZone } from '@/lib/time-zones';
 
@@ -39,8 +39,22 @@ export async function book(
   redirect(`/booking/${result.bookingId}`);
 }
 
-// No sign-in check on purpose: the booking id is random and only the host and the
-// guest have it, so knowing it is the permission.
+// The next two have no sign-in check on purpose: the booking id is random and only the
+// host and the guest have it, so knowing it is the permission.
+
+export async function move(
+  bookingId: string,
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const result = await moveBooking(bookingId, new Date(readText(form, 'startsAt')));
+  if (!result.ok) {
+    refresh();
+    return { error: 'The meeting can’t move to that time any more. Please pick another one.' };
+  }
+  redirect(`/booking/${bookingId}`);
+}
+
 export async function cancel(bookingId: string): Promise<void> {
   await cancelBooking(bookingId);
   refresh();
