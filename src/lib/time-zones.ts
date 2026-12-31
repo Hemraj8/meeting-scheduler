@@ -18,6 +18,9 @@ export const isTimeZone = (zone: string) => IANAZone.isValidZone(zone);
 /** "America/New_York" reads better as "America/New York". */
 export const zoneLabel = (zone: string) => zone.replaceAll('_', ' ');
 
+/** "America/New_York" becomes "New York". */
+export const cityOf = (zone: string) => zoneLabel(zone.split('/').at(-1)!);
+
 export function getBrowserTimeZone(): string {
   return currentName(Intl.DateTimeFormat().resolvedOptions().timeZone);
 }

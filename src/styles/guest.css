@@ -1,0 +1,294 @@
+/* Picking a time: who and what on the left, the calendar and the times on the right. */
+
+.pick {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 48px;
+  padding: 32px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.page-guest {
+  padding-top: 64px;
+}
+
+.pick-intro {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.pick-intro .button-quiet {
+  margin-left: -12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.facts li {
+  display: flex;
+  gap: 8px;
+}
+
+.facts .icon {
+  margin-top: 2px;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 48px;
+  /* Keeps the card from jumping while the times are on their way. */
+  min-height: 480px;
+  align-content: start;
+}
+
+.picker > * {
+  align-content: start;
+}
+
+.picker-message {
+  grid-column: 1 / -1;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.calendar-head h2 {
+  flex: 1;
+}
+
+.calendar-head button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition: background-color var(--move);
+}
+
+.calendar-head button:hover:enabled {
+  background: var(--page);
+}
+
+.calendar-head button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.calendar-weekday {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.calendar-grid button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--free);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--move), color var(--move), transform var(--move);
+}
+
+.calendar-grid button:hover:enabled {
+  background: #ffc400;
+}
+
+.calendar-grid button:active:enabled {
+  transform: scale(0.94);
+}
+
+.calendar-grid button:disabled {
+  background: none;
+  color: #767a85;
+  font-weight: 400;
+  cursor: default;
+}
+
+.calendar-grid button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--free);
+}
+
+.times {
+  display: grid;
+  gap: 24px;
+  max-height: 440px;
+  overflow-y: auto;
+  /* Room for the focus outline, which the scroll box would cut off. */
+  padding: 5px;
+  margin: -5px;
+}
+
+.times h3 {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.times ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.times button {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color var(--move), border-color var(--move);
+}
+
+.times button:hover {
+  border-color: var(--ink);
+  background: var(--free);
+}
+
+.chosen {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--page);
+}
+
+.chosen .clocks {
+  gap: 16px;
+}
+
+.chosen .clock-time {
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+}
+
+.chosen .button-quiet {
+  margin: 0 -12px -8px;
+}
+
+/* The page of one booking */
+
+.booking-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--free);
+}
+
+.badge .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.is-cancelled .badge,
+.is-over .badge {
+  background: var(--line);
+}
+
+.booking-card {
+  display: grid;
+  gap: 32px;
+  padding: 32px;
+}
+
+.is-cancelled .clock-time {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.details {
+  display: grid;
+  gap: 16px;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.details dt {
+  color: var(--muted);
+}
+
+.details dd {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .page-guest {
+    padding-top: 24px;
+  }
+
+  .pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 680px) {
+  .pick,
+  .booking-card {
+    padding: 24px 16px;
+  }
+
+  .picker {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  /* On a phone the form would start below the calendar, out of sight. */
+  .picker.has-time .picker-days {
+    display: none;
+  }
+
+  .times {
+    max-height: none;
+  }
+}

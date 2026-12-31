@@ -1,0 +1,365 @@
+/*
+ * Two rules hold the whole design together:
+ * yellow means free time, and black means chosen or booked.
+ * Spacing is 4, 8, 12, 16, 24, 32, 48 or 64. Text is 12, 14, 16, 18, 20, 24, 30, 36 or 60.
+ */
+:root {
+  --page: #f1f2f5;
+  --card: #ffffff;
+  --ink: #17181c;
+  --muted: #5a5e69;
+  --line: #e0e2e8;
+  --field-line: #868a95;
+  --free: #ffd43b;
+  --free-soft: #fff0b3;
+  --error: #ab2314;
+  --error-soft: #fdecea;
+  --radius: 12px;
+  --radius-card: 24px;
+  --move: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Layout */
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+
+.page-narrow {
+  max-width: 640px;
+}
+
+.stack,
+.stack-large {
+  display: grid;
+  gap: 16px;
+  /* Lets long text wrap instead of stretching the column. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.stack-large {
+  gap: 32px;
+}
+
+.card {
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Text */
+
+.lead {
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.muted,
+.hint {
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 0.875rem;
+}
+
+.note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.message-error {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.message-success {
+  background: var(--free-soft);
+}
+
+/* Buttons and fields */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.button,
+.button-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--move), transform var(--move);
+}
+
+.button:hover {
+  background: #3a3d46;
+}
+
+.button:active,
+.button-quiet:active {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button-quiet {
+  padding: 8px 12px;
+  background: none;
+  color: var(--ink);
+}
+
+.button-quiet:hover {
+  /* See-through, so it shows on white and on grey. */
+  background: rgb(23 24 28 / 0.07);
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--card);
+  transition: border-color var(--move);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--ink);
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+select {
+  /* Browsers draw their own arrow in their own style, so we bring one that fits. */
+  appearance: none;
+  padding-right: 36px;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%2317181c' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m208 96-80 80-80-80'/%3E%3C/svg%3E")
+    no-repeat right 12px center / 16px;
+  text-overflow: ellipsis;
+}
+
+/* The day bar: midnight on the left, midnight on the right. */
+
+.day-strip {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  /* Dark for the night, light from 7 AM to 9 PM. */
+  background: linear-gradient(
+    to right,
+    #c3c7d2 29.17%,
+    #e8eaf0 29.17% 87.5%,
+    #c3c7d2 87.5%
+  );
+}
+
+.day-strip span {
+  position: absolute;
+  inset-block: 0;
+  min-width: 6px;
+  background: var(--free);
+}
+
+.day-strip .is-meeting {
+  background: var(--ink);
+}
+
+/* One meeting on the clock of everyone who joins. */
+
+.clocks {
+  display: grid;
+  gap: 24px;
+}
+
+.clock-who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  font-size: 0.875rem;
+}
+
+.clock-time {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock .day-strip {
+  margin-top: 12px;
+}
+
+/* A question on top of the page, such as "Cancel this meeting?" */
+
+.dialog {
+  max-width: 420px;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(23 24 28 / 0.5);
+}
+
+@media (max-width: 680px) {
+  .page {
+    padding: 16px 16px 48px;
+  }
+
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  .card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
