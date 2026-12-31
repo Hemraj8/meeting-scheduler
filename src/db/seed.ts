@@ -36,14 +36,14 @@ async function seed() {
   );
 
   const slots = await getFreeSlotsForHost(host);
-  await createBooking(host, {
+  await createBooking(host.id, {
     startsAt: slots[3],
     guestName: 'Kenji Mori',
     guestEmail: 'kenji@example.com',
     guestTimeZone: 'Asia/Tokyo',
     note: 'Questions about the trial.',
   });
-  await createBooking(host, {
+  await createBooking(host.id, {
     startsAt: slots[14],
     guestName: 'Sara Lind',
     guestEmail: 'sara@example.com',

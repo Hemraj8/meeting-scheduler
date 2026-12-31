@@ -12,6 +12,7 @@ function slots(options: Partial<Parameters<typeof getFreeSlots>[0]>) {
     hours: [nineToFive(MONDAY)],
     timeZone: 'UTC',
     meetingMinutes: 60,
+    gapMinutes: 0,
     busy: [],
     now: new Date('2027-01-01T00:00:00Z'), // a Friday
     ...options,
@@ -67,6 +68,17 @@ describe('getFreeSlots', () => {
     expect(onDate(slots({ busy }), '2027-01-04').slice(0, 2)).toEqual([
       '2027-01-04T09:00:00.000Z',
       '2027-01-04T11:00:00.000Z',
+    ]);
+  });
+
+  it('keeps a gap before and after a booking', () => {
+    const busy = [
+      { startsAt: new Date('2027-01-04T11:00:00Z'), endsAt: new Date('2027-01-04T12:00:00Z') },
+    ];
+    expect(onDate(slots({ busy, gapMinutes: 15 }), '2027-01-04').slice(0, 3)).toEqual([
+      '2027-01-04T09:00:00.000Z', // not 10:00, which ends right when the booking starts
+      '2027-01-04T13:00:00.000Z', // not 12:00, which starts right when it ends
+      '2027-01-04T14:00:00.000Z',
     ]);
   });
 
