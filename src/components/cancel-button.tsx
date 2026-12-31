@@ -28,11 +28,12 @@ export function CancelButton({ bookingId }: { bookingId: string }) {
           <h2>Cancel this meeting?</h2>
           <p className="muted">The time becomes free for others. This can’t be undone.</p>
           <div className="button-row">
-            <button type="button" className="button" onClick={handleCancel}>
-              Cancel the meeting
-            </button>
+            {/* First, because the browser focuses the first button and Enter should be safe. */}
             <button type="button" className="button-quiet" onClick={() => dialog.current?.close()}>
               Keep it
+            </button>
+            <button type="button" className="button" onClick={handleCancel}>
+              Cancel the meeting
             </button>
           </div>
         </div>

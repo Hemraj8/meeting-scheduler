@@ -363,9 +363,19 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
+  /* The add button stays next to the day's name, with the hours below. */
   .hours-ranges,
   .hours .day-strip {
     grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .hours .day-strip {
+    grid-row: 3;
+  }
+
+  .field-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hours-range select {

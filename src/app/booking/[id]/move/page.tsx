@@ -30,10 +30,7 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
           </Link>
           <h1>Pick a new time</h1>
           <p className="muted">
-            {host.meetingTitle}, {host.name} and {booking.guestName}.
-          </p>
-          <p className="muted">
-            Now on {formatDay(booking.startsAt, booking.guestTimeZone)} at{' '}
+            {host.meetingTitle} is now on {formatDay(booking.startsAt, booking.guestTimeZone)} at{' '}
             {formatTime(booking.startsAt, booking.guestTimeZone)} in {cityOf(booking.guestTimeZone)}.
             It stays there until you confirm.
           </p>

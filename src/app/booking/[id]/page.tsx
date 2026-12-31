@@ -34,9 +34,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         </span>
         <div>
           <h1>{status}</h1>
-          <p className="muted">
-            {host.meetingTitle}, {host.name} and {booking.guestName}
-          </p>
+          <p className="muted">{host.meetingTitle}</p>
         </div>
       </header>
 
