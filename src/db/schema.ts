@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, date, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const hosts = pgTable('hosts', {
   id: uuid().primaryKey().defaultRandom(),
@@ -51,6 +51,24 @@ export const weeklyHours = pgTable(
       'weekly_hours_range',
       sql`${table.startMinute} >= 0 and ${table.startMinute} < ${table.endMinute} and ${table.endMinute} <= 1440`,
     ),
+  ],
+);
+
+// Dates on the host's calendar, both included. Not moments: a day off is "24 December",
+// whatever the time zone does.
+export const daysOff = pgTable(
+  'days_off',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    hostId: uuid('host_id')
+      .notNull()
+      .references(() => hosts.id, { onDelete: 'cascade' }),
+    firstDay: date('first_day', { mode: 'string' }).notNull(),
+    lastDay: date('last_day', { mode: 'string' }).notNull(),
+  },
+  (table) => [
+    index().on(table.hostId),
+    check('days_off_range', sql`${table.firstDay} <= ${table.lastDay}`),
   ],
 );
 

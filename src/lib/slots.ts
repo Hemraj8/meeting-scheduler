@@ -8,6 +8,9 @@ export const MINIMUM_NOTICE_MINUTES = 60;
 /** One range on one weekday, in minutes on the host's clock. 540 is 9:00. */
 export type HoursRange = { weekday: number; startMinute: number; endMinute: number };
 
+/** Dates like "2027-12-24" on the host's calendar, both included. */
+export type DaysOff = { firstDay: string; lastDay: string };
+
 export type BusyTime = { startsAt: Date; endsAt: Date };
 
 type SlotOptions = {
@@ -15,6 +18,7 @@ type SlotOptions = {
   timeZone: string;
   meetingMinutes: number;
   gapMinutes: number;
+  daysOff: DaysOff[];
   busy: BusyTime[];
   now: Date;
 };
@@ -27,7 +31,7 @@ type SlotOptions = {
  * what keeps "9:00" at 9:00 when the clocks change.
  */
 export function getFreeSlots(options: SlotOptions): Date[] {
-  const { hours, timeZone, meetingMinutes, gapMinutes, busy, now } = options;
+  const { hours, timeZone, meetingMinutes, gapMinutes, daysOff, busy, now } = options;
   const firstDay = DateTime.fromJSDate(now, { zone: timeZone }).startOf('day');
   const earliestStart = now.getTime() + MINIMUM_NOTICE_MINUTES * 60_000;
   const meetingLength = meetingMinutes * 60_000;
@@ -36,6 +40,8 @@ export function getFreeSlots(options: SlotOptions): Date[] {
 
   for (let offset = 0; offset < BOOKING_WINDOW_DAYS; offset++) {
     const day = firstDay.plus({ days: offset });
+    if (daysOff.some((off) => isDayOff(day, off))) continue;
+
     const ranges = hours
       .filter((range) => range.weekday === day.weekday)
       .sort((a, b) => a.startMinute - b.startMinute);
@@ -71,6 +77,12 @@ export function getFreeSlots(options: SlotOptions): Date[] {
 function atMinute(day: DateTime, minute: number): DateTime {
   if (minute === 24 * 60) return day.plus({ days: 1 }).startOf('day');
   return day.set({ hour: Math.floor(minute / 60), minute: minute % 60 });
+}
+
+function isDayOff(day: DateTime, { firstDay, lastDay }: DaysOff): boolean {
+  // Dates written year-month-day sort the same as text, so this needs no conversion.
+  const date = day.toFormat('yyyy-MM-dd');
+  return firstDay <= date && date <= lastDay;
 }
 
 /** Back-to-back meetings don't overlap: one may start exactly when another ends. */

@@ -13,6 +13,7 @@ function slots(options: Partial<Parameters<typeof getFreeSlots>[0]>) {
     timeZone: 'UTC',
     meetingMinutes: 60,
     gapMinutes: 0,
+    daysOff: [],
     busy: [],
     now: new Date('2027-01-01T00:00:00Z'), // a Friday
     ...options,
@@ -90,6 +91,19 @@ describe('getFreeSlots', () => {
   it('stops after the booking window', () => {
     // 1 January plus 60 days: the last day is 1 March, which is a Monday.
     expect(slots({}).at(-1)).toBe('2027-03-01T16:00:00.000Z');
+  });
+});
+
+describe('days off', () => {
+  it('blocks every day of the range, including the first and the last', () => {
+    const daysOff = [{ firstDay: '2027-01-04', lastDay: '2027-01-11' }]; // two Mondays
+    expect(slots({ daysOff })[0]).toBe('2027-01-18T09:00:00.000Z');
+  });
+
+  it("counts days on the host's calendar, not in UTC", () => {
+    // Monday 4 January, 9:00 in Auckland is Sunday the 3rd in UTC.
+    const daysOff = [{ firstDay: '2027-01-04', lastDay: '2027-01-04' }];
+    expect(slots({ daysOff, timeZone: 'Pacific/Auckland' })[0]).toBe('2027-01-10T20:00:00.000Z');
   });
 });
 

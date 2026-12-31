@@ -20,3 +20,11 @@ export const formatTime = (moment: Date | string, timeZone: string) =>
 /** "9:00 AM – 9:30 AM" */
 export const formatTimeRange = (start: Date | string, end: Date | string, timeZone: string) =>
   `${formatTime(start, timeZone)} – ${formatTime(end, timeZone)}`;
+
+/** "Friday 24 December 2027", for a date without a time, like "2027-12-24". */
+export const formatDate = (date: string) =>
+  DateTime.fromISO(date, { zone: 'utc', locale: 'en' }).toFormat('cccc d LLLL yyyy');
+
+/** True for a real date written like "2027-12-24". "2027-02-30" is not one. */
+export const isDate = (text: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) && DateTime.fromISO(text, { zone: 'utc' }).isValid;
