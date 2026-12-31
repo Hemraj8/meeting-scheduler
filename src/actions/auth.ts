@@ -19,9 +19,8 @@ export async function signUp(_previous: FormState, form: FormData): Promise<Form
 
   if (!name || name.length > 80) return { error: 'Enter your name, up to 80 characters.' };
   if (!looksLikeEmail(email)) return { error: 'Enter a valid email address.' };
-  if (password.length < 8 || password.length > 200) {
-    return { error: 'Use a password with at least 8 characters.' };
-  }
+  if (password.length < 8) return { error: 'Use a password with at least 8 characters.' };
+  if (password.length > 200) return { error: 'Use a password with at most 200 characters.' };
 
   const passwordHash = await hashPassword(password);
 
