@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findHoursProblem, formatMinute, parseHours } from '@/lib/weekly-hours';
+import { countHours, findHoursProblem, formatMinute, parseHours, sortHours } from '@/lib/weekly-hours';
 
 const monday = (startMinute: number, endMinute: number) => ({ weekday: 1, startMinute, endMinute });
 
@@ -40,4 +40,21 @@ it('formats minutes as a clock time', () => {
     '5:30 PM',
     'Midnight',
   ]);
+});
+
+it('counts the hours of a week, and a backwards range as nothing', () => {
+  const morning = { weekday: 1, startMinute: 540, endMinute: 720 };
+  const short = { weekday: 2, startMinute: 600, endMinute: 645 };
+  const backwards = { weekday: 3, startMinute: 700, endMinute: 600 };
+  expect(countHours([morning, short, backwards])).toBe(3.75);
+  expect(countHours([])).toBe(0);
+});
+
+it('sorts hours by day, then by time, and leaves the original alone', () => {
+  const late = { weekday: 1, startMinute: 840, endMinute: 900 };
+  const early = { weekday: 1, startMinute: 540, endMinute: 600 };
+  const tuesday = { weekday: 2, startMinute: 0, endMinute: 60 };
+  const hours = [tuesday, late, early];
+  expect(sortHours(hours)).toEqual([early, late, tuesday]);
+  expect(hours[0]).toBe(tuesday);
 });
