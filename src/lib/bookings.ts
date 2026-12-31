@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, ne } from 'drizzle-orm';
 import { db } from '@/db';
 import { bookings, daysOff, hosts, weeklyHours, type Host } from '@/db/schema';
 import { getFreeSlots } from './slots';
@@ -16,7 +16,11 @@ export type BookingResult = { ok: true; bookingId: string } | { ok: false };
 // Either the normal connection or an open transaction.
 type Connection = Pick<typeof db, 'select'>;
 
-export async function getFreeSlotsForHost(host: Host, connection: Connection = db): Promise<Date[]> {
+/** Pass movingBookingId to ignore that booking: a meeting can't be in its own way. */
+export async function getFreeSlotsForHost(
+  host: Host,
+  { connection = db, movingBookingId }: { connection?: Connection; movingBookingId?: string } = {},
+): Promise<Date[]> {
   const now = new Date();
   // Bookings that ended a moment ago still count, because of the gap after them.
   const gapAgo = new Date(now.getTime() - host.gapMinutes * 60_000);
@@ -27,7 +31,12 @@ export async function getFreeSlotsForHost(host: Host, connection: Connection = d
     .select({ startsAt: bookings.startsAt, endsAt: bookings.endsAt })
     .from(bookings)
     .where(
-      and(eq(bookings.hostId, host.id), isNull(bookings.cancelledAt), gt(bookings.endsAt, gapAgo)),
+      and(
+        eq(bookings.hostId, host.id),
+        isNull(bookings.cancelledAt),
+        gt(bookings.endsAt, gapAgo),
+        movingBookingId ? ne(bookings.id, movingBookingId) : undefined,
+      ),
     );
 
   return getFreeSlots({
@@ -49,7 +58,7 @@ export async function createBooking(hostId: string, booking: NewBooking): Promis
 
       // The time comes from the guest's browser, so it could be anything, or the page
       // could have been open for an hour. Only accept a time we would offer right now.
-      const freeSlots = await getFreeSlotsForHost(host, tx);
+      const freeSlots = await getFreeSlotsForHost(host, { connection: tx });
       if (!includesTime(freeSlots, booking.startsAt)) return { ok: false };
 
       const [saved] = await tx
@@ -65,6 +74,32 @@ export async function createBooking(hostId: string, booking: NewBooking): Promis
     throw error;
   }
 }
+
+/** Moves a booking to another free time. It keeps its id, so its address still works. */
+export async function moveBooking(bookingId: string, startsAt: Date): Promise<BookingResult> {
+  const row = await getBooking(bookingId);
+  if (!row) return { ok: false };
+
+  return db.transaction(async (tx) => {
+    const host = await lockHost(tx, row.host.id);
+    const freeSlots = await getFreeSlotsForHost(host, {
+      connection: tx,
+      movingBookingId: bookingId,
+    });
+    if (!includesTime(freeSlots, startsAt)) return { ok: false };
+
+    // Checked here and not before, because the other person may just have cancelled.
+    const moved = await tx
+      .update(bookings)
+      .set({ startsAt, endsAt: endOfMeeting(host, startsAt) })
+      .where(and(eq(bookings.id, bookingId), canStillChange()))
+      .returning({ id: bookings.id });
+    return moved.length > 0 ? { ok: true, bookingId } : { ok: false };
+  });
+}
+
+/** Only meetings that aren't cancelled and haven't started can be moved or cancelled. */
+const canStillChange = () => and(isNull(bookings.cancelledAt), gt(bookings.startsAt, new Date()));
 
 /**
  * Locks the host's row until the transaction ends, so changes to one host's bookings
@@ -111,9 +146,7 @@ export async function cancelBooking(id: string): Promise<void> {
   await db
     .update(bookings)
     .set({ cancelledAt: new Date() })
-    .where(
-      and(eq(bookings.id, id), isNull(bookings.cancelledAt), gt(bookings.startsAt, new Date())),
-    );
+    .where(and(eq(bookings.id, id), canStillChange()));
 }
 
 function isOverlapError(error: unknown): boolean {
