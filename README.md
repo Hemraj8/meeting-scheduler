@@ -7,7 +7,7 @@ The one-page plan behind it is in [docs/PRD.md](docs/PRD.md).
 
 ## Run it
 
-You need Node.js 20.12 or newer, and Docker for the database.
+You need Node.js 20.19 or newer (22.12 or newer if you are on 22), and Docker for the database.
 
 ```bash
 cp .env.example .env
@@ -67,7 +67,7 @@ though they start at different times.
 
 **Bookings of one host are saved one after another.** With only the constraint, guests
 who raced for a slot made Postgres wait a second on each deadlock, and a test with 20
-guests took over 5 seconds. Locking the host's row while saving fixed that.
+guests ran into its 5-second limit. Locking the host's row while saving fixed that.
 
 **The booking's address is the guest's key.** Guests have no account, so whoever has
 the random address of a booking can see and cancel it. That suits a meeting. It
