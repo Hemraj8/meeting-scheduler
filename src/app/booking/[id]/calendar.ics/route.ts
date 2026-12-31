@@ -11,6 +11,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     title: `${host.meetingTitle} (${host.name} and ${booking.guestName})`,
     place: host.meetingPlace,
     description: booking.note,
+    updatedAt: new Date(),
   });
 
   return new Response(file, {

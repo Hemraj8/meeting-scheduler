@@ -15,12 +15,17 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
 
   const { booking, host } = row;
   const isCancelled = booking.cancelledAt !== null;
-  const hasStarted = booking.startsAt <= new Date();
+  const now = new Date();
+  const hasStarted = booking.startsAt <= now;
+  const isOver = booking.endsAt <= now;
   const isSameZone = booking.guestTimeZone === host.timeZone;
 
   return (
     <main className="page page-narrow stack-large">
-      <h1>{isCancelled ? 'This meeting is cancelled' : 'The meeting is booked'}</h1>
+      <h1>
+        {isCancelled && 'This meeting is cancelled'}
+        {!isCancelled && (isOver ? 'This meeting is over' : 'The meeting is booked')}
+      </h1>
 
       <dl className={isCancelled ? 'card details is-cancelled' : 'card details'}>
         <div>
@@ -53,9 +58,9 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         )}
       </dl>
 
-      {isCancelled ? (
+      {isCancelled || isOver ? (
         <Link href={`/book/${host.slug}`} className="button">
-          Pick another time
+          {isCancelled ? 'Pick another time' : 'Book again'}
         </Link>
       ) : (
         <>
@@ -63,11 +68,18 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <a href={`/booking/${booking.id}/calendar.ics`} className="button">
               Add to calendar
             </a>
-            {!hasStarted && <CancelButton bookingId={booking.id} />}
+            {!hasStarted && (
+              <>
+                <Link href={`/booking/${booking.id}/move`} className="button-quiet">
+                  Change time
+                </Link>
+                <CancelButton bookingId={booking.id} />
+              </>
+            )}
           </div>
           <p className="muted">
-            We don’t send emails yet. Save this page’s address to come back to the details or to
-            cancel.
+            We don’t send emails yet. Save this page’s address to come back to the details, or to move or
+            cancel the meeting.
           </p>
         </>
       )}

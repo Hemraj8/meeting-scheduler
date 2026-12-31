@@ -76,7 +76,7 @@ guests ran into its 5-second limit. And two neighbouring meetings can break the 
 gap without overlapping.
 
 **The booking's address is the guest's key.** Guests have no account, so whoever has
-the random address of a booking can see and cancel it. That suits a meeting. It
+the random address of a booking can see, move and cancel it. That suits a meeting. It
 wouldn't suit anything more sensitive.
 
 **No API routes for the forms.** They use Next.js server actions, so there is one place
@@ -99,7 +99,6 @@ per form that checks the input and saves it.
 - **No emails.** Guests have to save the confirmation page or the calendar file, and
   hosts only learn about bookings and cancellations on their page.
 - **No Google or Outlook sync.** The app doesn't know about meetings made elsewhere.
-- **No rescheduling in one step.** Cancel, then book again.
 - **One kind of meeting per host.**
 - **No limit on sign-in attempts or bookings**, and no "forgot my password". Both are
   needed before real use.
