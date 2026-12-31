@@ -31,6 +31,7 @@ export default async function SettingsPage() {
             meetingTitle: host.meetingTitle,
             meetingPlace: host.meetingPlace,
             meetingMinutes: host.meetingMinutes,
+            gapMinutes: host.gapMinutes,
             timeZone: host.timeZone,
             hours,
           }}

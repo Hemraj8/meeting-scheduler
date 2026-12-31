@@ -7,7 +7,7 @@ import { hosts, weeklyHours } from '@/db/schema';
 import { readText, type FormState } from '@/lib/form';
 import { requireHost } from '@/lib/session';
 import { isTimeZone } from '@/lib/time-zones';
-import { findHoursProblem, MEETING_LENGTHS, parseHours } from '@/lib/weekly-hours';
+import { findHoursProblem, GAP_LENGTHS, MEETING_LENGTHS, parseHours } from '@/lib/weekly-hours';
 
 export async function saveSettings(_previous: FormState, form: FormData): Promise<FormState> {
   const host = await requireHost();
@@ -15,6 +15,7 @@ export async function saveSettings(_previous: FormState, form: FormData): Promis
   const meetingTitle = readText(form, 'meetingTitle');
   const meetingPlace = readText(form, 'meetingPlace');
   const meetingMinutes = Number(form.get('meetingMinutes'));
+  const gapMinutes = Number(form.get('gapMinutes'));
   const timeZone = readText(form, 'timeZone');
   const hours = parseHours(readText(form, 'hours'));
 
@@ -23,6 +24,7 @@ export async function saveSettings(_previous: FormState, form: FormData): Promis
   }
   if (meetingPlace.length > 300) return { error: 'Keep the place under 300 characters.' };
   if (!MEETING_LENGTHS.includes(meetingMinutes)) return { error: 'Choose a meeting length.' };
+  if (!GAP_LENGTHS.includes(gapMinutes)) return { error: 'Choose a gap between meetings.' };
   if (!isTimeZone(timeZone)) return { error: 'Choose a time zone.' };
   if (!hours) return { error: 'The hours could not be read. Reload the page and try again.' };
 
@@ -34,7 +36,7 @@ export async function saveSettings(_previous: FormState, form: FormData): Promis
   await db.transaction(async (tx) => {
     await tx
       .update(hosts)
-      .set({ meetingTitle, meetingPlace, meetingMinutes, timeZone })
+      .set({ meetingTitle, meetingPlace, meetingMinutes, gapMinutes, timeZone })
       .where(eq(hosts.id, host.id));
     await tx.delete(weeklyHours).where(eq(weeklyHours.hostId, host.id));
     if (hours.length > 0) {
