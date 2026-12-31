@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { MoveForm } from '@/components/move-form';
-import { getBooking, getFreeSlotsForHost } from '@/lib/bookings';
+import { getBooking, getFreeSlotsForHost, minutesOf } from '@/lib/bookings';
 import { listTimeZones } from '@/lib/time-zones';
 
 export const metadata: Metadata = { title: 'Move the meeting', robots: { index: false } };
@@ -14,7 +14,7 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
   const { booking, host } = row;
   if (booking.cancelledAt || booking.startsAt <= new Date()) redirect(`/booking/${booking.id}`);
 
-  const slots = await getFreeSlotsForHost(host, { movingBookingId: booking.id });
+  const slots = await getFreeSlotsForHost(host, { moving: booking });
   // Without the time it already has: choosing that wouldn't move anything.
   const otherSlots = slots.filter((slot) => slot.getTime() !== booking.startsAt.getTime());
 
@@ -32,7 +32,7 @@ export default async function MovePage({ params }: { params: Promise<{ id: strin
       </header>
       <MoveForm
         bookingId={booking.id}
-        meetingMinutes={host.meetingMinutes}
+        meetingMinutes={minutesOf(booking)}
         slots={otherSlots.map((slot) => slot.toISOString())}
         timeZones={listTimeZones()}
       />

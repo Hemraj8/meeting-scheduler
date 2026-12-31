@@ -1,6 +1,6 @@
 import { and, asc, eq, gt, isNull, ne } from 'drizzle-orm';
 import { db } from '@/db';
-import { bookings, daysOff, hosts, weeklyHours, type Host } from '@/db/schema';
+import { bookings, daysOff, hosts, weeklyHours, type Booking, type Host } from '@/db/schema';
 import { getFreeSlots } from './slots';
 
 export type NewBooking = {
@@ -16,10 +16,13 @@ export type BookingResult = { ok: true; bookingId: string } | { ok: false };
 // Either the normal connection or an open transaction.
 type Connection = Pick<typeof db, 'select'>;
 
-/** Pass movingBookingId to ignore that booking: a meeting can't be in its own way. */
+/**
+ * Pass `moving` to get the times that booking can move to. It keeps its own length, and
+ * it isn't in its own way.
+ */
 export async function getFreeSlotsForHost(
   host: Host,
-  { connection = db, movingBookingId }: { connection?: Connection; movingBookingId?: string } = {},
+  { connection = db, moving }: { connection?: Connection; moving?: Booking } = {},
 ): Promise<Date[]> {
   const now = new Date();
   // Bookings that ended a moment ago still count, because of the gap after them.
@@ -35,7 +38,7 @@ export async function getFreeSlotsForHost(
         eq(bookings.hostId, host.id),
         isNull(bookings.cancelledAt),
         gt(bookings.endsAt, gapAgo),
-        movingBookingId ? ne(bookings.id, movingBookingId) : undefined,
+        moving ? ne(bookings.id, moving.id) : undefined,
       ),
     );
 
@@ -45,7 +48,7 @@ export async function getFreeSlotsForHost(
     busy,
     now,
     timeZone: host.timeZone,
-    meetingMinutes: host.meetingMinutes,
+    meetingMinutes: moving ? minutesOf(moving) : host.meetingMinutes,
     gapMinutes: host.gapMinutes,
   });
 }
@@ -63,7 +66,7 @@ export async function createBooking(hostId: string, booking: NewBooking): Promis
 
       const [saved] = await tx
         .insert(bookings)
-        .values({ ...booking, hostId, endsAt: endOfMeeting(host, booking.startsAt) })
+        .values({ ...booking, hostId, endsAt: addMinutes(booking.startsAt, host.meetingMinutes) })
         .returning({ id: bookings.id });
       return { ok: true, bookingId: saved.id };
     });
@@ -84,14 +87,14 @@ export async function moveBooking(bookingId: string, startsAt: Date): Promise<Bo
     const host = await lockHost(tx, row.host.id);
     const freeSlots = await getFreeSlotsForHost(host, {
       connection: tx,
-      movingBookingId: bookingId,
+      moving: row.booking,
     });
     if (!includesTime(freeSlots, startsAt)) return { ok: false };
 
     // Checked here and not before, because the other person may just have cancelled.
     const moved = await tx
       .update(bookings)
-      .set({ startsAt, endsAt: endOfMeeting(host, startsAt) })
+      .set({ startsAt, endsAt: addMinutes(startsAt, minutesOf(row.booking)) })
       .where(and(eq(bookings.id, bookingId), canStillChange()))
       .returning({ id: bookings.id });
     return moved.length > 0 ? { ok: true, bookingId } : { ok: false };
@@ -117,8 +120,11 @@ async function lockHost(tx: Connection, hostId: string): Promise<Host> {
 const includesTime = (slots: Date[], time: Date) =>
   slots.some((slot) => slot.getTime() === time.getTime());
 
-const endOfMeeting = (host: Host, startsAt: Date) =>
-  new Date(startsAt.getTime() + host.meetingMinutes * 60_000);
+const addMinutes = (moment: Date, minutes: number) => new Date(moment.getTime() + minutes * 60_000);
+
+/** How long a booking takes. The host may have changed the length since it was made. */
+export const minutesOf = (booking: Booking) =>
+  (booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000;
 
 export async function getBooking(id: string) {
   // Postgres throws on an id that isn't a UUID. For us that is just "not found".
