@@ -6,6 +6,7 @@ import { db } from '@/db';
 import { daysOff } from '@/db/schema';
 import { readText, type FormState } from '@/lib/form';
 import { dayKey, isDate } from '@/lib/format';
+import { isUuid } from '@/lib/ids';
 import { requireHost } from '@/lib/session';
 
 export async function addDaysOff(_previous: FormState, form: FormData): Promise<FormState> {
@@ -24,6 +25,7 @@ export async function addDaysOff(_previous: FormState, form: FormData): Promise<
 
 export async function removeDaysOff(id: string): Promise<void> {
   const host = await requireHost();
+  if (!isUuid(id)) return;
   // The host is part of the condition, so nobody can remove someone else's days off.
   await db.delete(daysOff).where(and(eq(daysOff.id, id), eq(daysOff.hostId, host.id)));
   refresh();

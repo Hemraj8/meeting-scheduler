@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, isNull, ne } from 'drizzle-orm';
 import { db } from '@/db';
 import { bookings, daysOff, hosts, weeklyHours, type Booking, type Host } from '@/db/schema';
+import { isUuid } from './ids';
 import { getFreeSlots } from './slots';
 
 export type NewBooking = {
@@ -127,8 +128,7 @@ export const minutesOf = (booking: Booking) =>
   (booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000;
 
 export async function getBooking(id: string) {
-  // Postgres throws on an id that isn't a UUID. For us that is just "not found".
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return undefined;
+  if (!isUuid(id)) return undefined;
 
   const [row] = await db
     .select({ booking: bookings, host: hosts })
@@ -149,6 +149,7 @@ export function getUpcomingBookings(hostId: string) {
 
 /** Cancels a meeting that hasn't started. The row stays, so the host can still see it. */
 export async function cancelBooking(id: string): Promise<void> {
+  if (!isUuid(id)) return;
   await db
     .update(bookings)
     .set({ cancelledAt: new Date() })
