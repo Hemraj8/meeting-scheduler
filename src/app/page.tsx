@@ -23,7 +23,8 @@ export default async function HomePage() {
       <main>
         <section className="hero">
           <div className="hero-text">
-            <h1>Nine in Lisbon is six in Tokyo.</h1>
+            {/* True all year: neither country changes its clocks. */}
+            <h1>Nine in Nairobi is three in Tokyo.</h1>
             <p className="lead">
               Say when you’re free and share one link. Guests pick a time on their own clock, so
               nobody has to do the maths.
@@ -35,10 +36,10 @@ export default async function HomePage() {
           <figure className="example">
             <figcaption>One call, two clocks</figcaption>
             <Clocks
-              startsAt="2027-01-14T09:00:00Z"
+              startsAt="2027-01-14T06:00:00Z"
               meetingMinutes={60}
               people={[
-                { name: 'Maya', timeZone: 'Europe/Lisbon' },
+                { name: 'Amina', timeZone: 'Africa/Nairobi' },
                 { name: 'Kenji', timeZone: 'Asia/Tokyo' },
               ]}
             />
