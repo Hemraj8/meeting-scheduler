@@ -1,0 +1,387 @@
+/* The pages behind the sign-in: meetings and availability. */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  margin-bottom: 48px;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.site-header nav a {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--move), color var(--move);
+}
+
+.site-header nav a:hover {
+  color: var(--ink);
+}
+
+.site-header nav a[aria-current] {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* The host's link is what this page is for, so it is the loudest thing on it. */
+
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px 48px;
+  align-items: center;
+  padding: 32px;
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: #fff;
+}
+
+.share .muted {
+  color: #b9bdc8;
+}
+
+.share :focus-visible {
+  outline-color: var(--free);
+}
+
+.copy-link {
+  display: flex;
+  gap: 8px;
+}
+
+.copy-link input {
+  border-color: #5a5e69;
+  background: #2a2c33;
+  text-overflow: ellipsis;
+}
+
+.copy-link .button {
+  flex: none;
+  min-width: 132px;
+  background: var(--free);
+  color: var(--ink);
+}
+
+.copy-link .button:hover {
+  background: #ffc400;
+}
+
+.share-warnings {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+
+.share-warnings .message {
+  background: #2a2c33;
+}
+
+/* Meetings, grouped by day */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.booking-day {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.booking-date {
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.booking-date strong {
+  display: block;
+  color: var(--ink);
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.booking-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.booking-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: start;
+  padding: 16px 16px 16px 24px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.booking-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-time span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.booking-guest {
+  font-weight: 700;
+}
+
+.booking-row .hint {
+  overflow-wrap: anywhere;
+}
+
+.booking-row .note {
+  margin-top: 8px;
+}
+
+.booking-row > .button-quiet {
+  margin: -8px 0;
+}
+
+.booking-row.is-cancelled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.is-cancelled .booking-time,
+.is-cancelled .booking-guest {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.tag {
+  padding: 0 12px;
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.empty {
+  display: grid;
+  gap: 16px;
+  padding: 48px 24px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  text-align: center;
+}
+
+.empty .day-strip {
+  width: min(320px, 100%);
+  margin: 0 auto;
+}
+
+/* Availability: what a section is for on the left, its fields on the right */
+
+.setting {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 16px 48px;
+}
+
+.setting-about {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding-top: 24px;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hours > li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: start;
+  padding: 16px 0;
+}
+
+.hours > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.hours > li:last-child {
+  padding-bottom: 0;
+}
+
+.hours-day,
+.hours-ranges > .muted {
+  padding: 10px 0;
+}
+
+.hours-day {
+  font-weight: 700;
+}
+
+.hours-ranges {
+  display: grid;
+  gap: 8px;
+}
+
+.hours-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hours-range select {
+  max-width: 136px;
+}
+
+.hours .day-strip {
+  grid-column: 2;
+  margin-top: 4px;
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  transition: background-color var(--move), color var(--move);
+}
+
+.icon-button:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  /* Lines up with the fields, not with the text beside them. */
+  margin-left: 296px;
+  padding: 16px 0;
+  background: var(--page);
+}
+
+.days-off li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  font-weight: 600;
+}
+
+.days-off li + li {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 860px) {
+  .share,
+  .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setting-about {
+    padding-top: 0;
+  }
+
+  .save-bar {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .site-header {
+    margin-bottom: 32px;
+  }
+
+  .site-header nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .site-header form {
+    margin-left: auto;
+  }
+
+  .share {
+    padding: 24px 16px;
+  }
+
+  .booking-day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .booking-date,
+  .booking-date strong {
+    display: inline;
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+
+  .booking-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .booking-row > .button-quiet {
+    justify-self: start;
+    margin: 0 -12px -8px;
+  }
+
+  .tag {
+    padding: 0;
+  }
+
+  .hours > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* The add button stays next to the day's name, with the hours below. */
+  .hours-ranges,
+  .hours .day-strip {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .hours .day-strip {
+    grid-row: 3;
+  }
+
+  .field-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hours-range select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+}

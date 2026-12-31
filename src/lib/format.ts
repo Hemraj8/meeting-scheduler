@@ -21,6 +21,18 @@ export const formatTime = (moment: Date | string, timeZone: string) =>
 export const formatTimeRange = (start: Date | string, end: Date | string, timeZone: string) =>
   `${formatTime(start, timeZone)} – ${formatTime(end, timeZone)}`;
 
+/** A day in three parts, to set the number large: "Mon", "4" and "Jan". */
+export function formatDayParts(moment: Date | string, timeZone: string) {
+  const day = inZone(moment, timeZone);
+  return { weekday: day.toFormat('ccc'), number: day.toFormat('d'), month: day.toFormat('LLL') };
+}
+
+/** Minutes since midnight on that zone's clock: 9:30 AM is 570. */
+export function minuteOfDay(moment: Date | string, timeZone: string): number {
+  const { hour, minute } = inZone(moment, timeZone);
+  return hour * 60 + minute;
+}
+
 /** "Friday 24 December 2027", for a date without a time, like "2027-12-24". */
 export const formatDate = (date: string) =>
   DateTime.fromISO(date, { zone: 'utc', locale: 'en' }).toFormat('cccc d LLLL yyyy');

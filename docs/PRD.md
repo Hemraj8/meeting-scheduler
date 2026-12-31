@@ -30,6 +30,7 @@ meantime**. The app has to get those two right before anything else matters.
 - A day can have several ranges, for example 9:00–12:00 and 14:00–17:00.
 - Ranges that overlap or end before they start are refused with a clear message.
 - "9:00" stays 9:00 on my clock after the clocks change.
+- I can keep a gap between meetings, and block days off.
 
 ### 2. As a host, I share a link
 
@@ -43,11 +44,12 @@ meantime**. The app has to get those two right before anything else matters.
 - I give my name and email. I don't create an account.
 - If somebody takes the time first, I am told, and I can pick another one.
 
-### 4. As a host or guest, I can see and cancel a booking
+### 4. As a host or guest, I can see, move and cancel a booking
 
 - The confirmation shows the time in both time zones.
 - I can add the meeting to my calendar.
-- Cancelling frees the time for somebody else.
+- I can move it to another free time, under the same rules as a new booking.
+- Cancelling or moving frees the time for somebody else.
 
 ## Success metric
 
@@ -65,5 +67,5 @@ has two meetings that overlap.
 
 ## Not in this version
 
-Emails and reminders, syncing with Google or Outlook, rescheduling in one step,
-several meeting types per host, days off, team meetings and payments.
+Emails and reminders, syncing with Google or Outlook, several meeting types per host,
+team meetings and payments.

@@ -47,7 +47,7 @@ async function seed() {
     startsAt: slots[14],
     guestName: 'Sara Lind',
     guestEmail: 'sara@example.com',
-    guestTimeZone: 'America/Chicago',
+    guestTimeZone: 'Europe/Stockholm',
     note: '',
   });
 

@@ -2,6 +2,8 @@
 
 import type { HoursRange } from '@/lib/slots';
 import { formatMinute, WEEKDAYS } from '@/lib/weekly-hours';
+import { DayStrip } from './day-strip';
+import { Icon } from './icon';
 
 const STEP = 15;
 const TIMES = Array.from({ length: (24 * 60) / STEP + 1 }, (_, i) => i * STEP);
@@ -48,23 +50,26 @@ export function HoursEditor({ hours, onChange }: Props) {
                   />
                   <button
                     type="button"
-                    className="button-quiet"
+                    className="icon-button"
+                    title="Remove"
                     aria-label={`Remove ${formatMinute(range.startMinute)} to ${formatMinute(range.endMinute)} on ${dayName}`}
                     onClick={() => onChange(hours.filter((other) => other !== range))}
                   >
-                    Remove
+                    <Icon name="trash" />
                   </button>
                 </div>
               ))}
             </div>
             <button
               type="button"
-              className="button-quiet"
+              className="icon-button"
+              title="Add hours"
               aria-label={`Add hours on ${dayName}`}
               onClick={() => add(weekday)}
             >
-              Add hours
+              <Icon name="plus" />
             </button>
+            <DayStrip free={ranges} />
           </li>
         );
       })}

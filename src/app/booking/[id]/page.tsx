@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CancelButton } from '@/components/cancel-button';
-import { getBooking } from '@/lib/bookings';
-import { formatDay, formatTimeRange } from '@/lib/format';
-import { zoneLabel } from '@/lib/time-zones';
+import { Clocks } from '@/components/clocks';
+import { Icon } from '@/components/icon';
+import { getBooking, minutesOf } from '@/lib/bookings';
 
 // Anyone with this address can cancel the meeting, so keep it out of search engines.
 export const metadata: Metadata = { title: 'Your meeting', robots: { index: false } };
@@ -18,54 +18,60 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const now = new Date();
   const hasStarted = booking.startsAt <= now;
   const isOver = booking.endsAt <= now;
-  const isSameZone = booking.guestTimeZone === host.timeZone;
+  let status = 'The meeting is booked';
+  if (isOver) status = 'This meeting is over';
+  if (isCancelled) status = 'This meeting is cancelled';
+
+  let pageClass = 'page page-narrow page-guest stack-large';
+  if (isOver) pageClass += ' is-over';
+  if (isCancelled) pageClass += ' is-cancelled';
 
   return (
-    <main className="page page-narrow stack-large">
-      <h1>
-        {isCancelled && 'This meeting is cancelled'}
-        {!isCancelled && (isOver ? 'This meeting is over' : 'The meeting is booked')}
-      </h1>
+    <main className={pageClass}>
+      <header className="booking-status">
+        <span className="badge">
+          <Icon name={isCancelled ? 'x' : 'check'} />
+        </span>
+        <div>
+          <h1>{status}</h1>
+          <p className="muted">{host.meetingTitle}</p>
+        </div>
+      </header>
 
-      <dl className={isCancelled ? 'card details is-cancelled' : 'card details'}>
-        <div>
-          <dt>What</dt>
-          <dd>
-            {host.meetingTitle}
-            <p className="muted">
-              {host.name} and {booking.guestName}
-            </p>
-          </dd>
-        </div>
-        <div>
-          <dt>When</dt>
-          <dd>
-            <When booking={booking} timeZone={booking.guestTimeZone} />
-            {!isSameZone && <When booking={booking} timeZone={host.timeZone} />}
-          </dd>
-        </div>
-        <div>
-          <dt>Where</dt>
-          <dd>
-            <Where place={host.meetingPlace} hostName={host.name} />
-          </dd>
-        </div>
-        {booking.note && (
+      <div className="card booking-card">
+        <Clocks
+          startsAt={booking.startsAt}
+          meetingMinutes={minutesOf(booking)}
+          people={[
+            { name: booking.guestName, timeZone: booking.guestTimeZone },
+            { name: host.name, timeZone: host.timeZone },
+          ]}
+        />
+        <dl className="details">
           <div>
-            <dt>Note</dt>
-            <dd className="note">{booking.note}</dd>
+            <dt>Where</dt>
+            <dd>
+              <Where place={host.meetingPlace} hostName={host.name} />
+            </dd>
           </div>
-        )}
-      </dl>
+          {booking.note && (
+            <div>
+              <dt>Note</dt>
+              <dd className="note">{booking.note}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
 
       {isCancelled || isOver ? (
         <Link href={`/book/${host.slug}`} className="button">
           {isCancelled ? 'Pick another time' : 'Book again'}
         </Link>
       ) : (
-        <>
+        <div className="stack">
           <div className="button-row">
             <a href={`/booking/${booking.id}/calendar.ics`} className="button">
+              <Icon name="calendar-plus" />
               Add to calendar
             </a>
             {!hasStarted && (
@@ -77,31 +83,13 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               </>
             )}
           </div>
-          <p className="muted">
-            We don’t send emails yet. Save this page’s address to come back to the details, or to move or
-            cancel the meeting.
+          <p className="hint">
+            We don’t send emails yet. Save this page’s address to come back to the details, or to
+            move or cancel the meeting.
           </p>
-        </>
+        </div>
       )}
     </main>
-  );
-}
-
-function When({
-  booking,
-  timeZone,
-}: {
-  booking: { startsAt: Date; endsAt: Date };
-  timeZone: string;
-}) {
-  return (
-    <div className="when">
-      <p>
-        {formatDay(booking.startsAt, timeZone)},{' '}
-        {formatTimeRange(booking.startsAt, booking.endsAt, timeZone)}
-      </p>
-      <p className="muted">{zoneLabel(timeZone)}</p>
-    </div>
   );
 }
 

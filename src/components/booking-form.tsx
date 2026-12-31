@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { book } from '@/actions/bookings';
+import type { Person } from './clocks';
 import { FormMessage } from './form-message';
 import { SubmitButton } from './submit-button';
 import { TimePicker } from './time-picker';
@@ -11,6 +12,7 @@ type Props = {
   meetingMinutes: number;
   slots: string[];
   timeZones: string[];
+  others: Person[];
 };
 
 export function BookingForm({ slug, ...pickerProps }: Props) {

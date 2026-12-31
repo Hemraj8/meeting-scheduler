@@ -5,6 +5,8 @@
 A host says when they are free and shares one link. A guest opens it, sees the free
 times on their own clock, and books one. No account needed for guests.
 
+![Picking a time: free days are yellow, the chosen day is black](docs/booking-page.jpg)
+
 The one-page plan behind it is in [docs/PRD.md](docs/PRD.md).
 
 ## Run it
@@ -45,12 +47,13 @@ src/app/          pages, and one route that returns the calendar file
 src/actions/      what the forms call on the server: check the input, then save
 src/components/   the interactive parts of the pages
 src/lib/          the logic: free times, bookings, sign-in, date formatting
+src/styles/       plain CSS: the shared base, then one file per area
 src/db/           tables, connection and demo data
 drizzle/          the SQL that builds the database, in order
 tests/            free times, bookings, weekly hours and the calendar file
 ```
 
-When a guest opens a link, the server loads the host's weekly hours and existing
+When a guest opens a link, the server loads the host's weekly hours, days off and
 bookings, and [`src/lib/slots.ts`](src/lib/slots.ts) turns them into a list of free
 moments. The browser groups those by day in the guest's time zone. When the guest
 books, the server works the list out again, checks that the chosen time is on it, and
@@ -85,12 +88,19 @@ per form that checks the input and saves it.
 **Few dependencies.** Next.js, Drizzle (queries), `pg` (the Postgres driver) and Luxon
 (time zones). Password hashing uses Node's built-in scrypt.
 
+**One idea for the design.** Yellow means free and black means booked, on every screen.
+The bar that shows a whole day from midnight to midnight appears wherever time matters,
+so a host in Lisbon can see that their morning is Tokyo's evening. It is plain CSS without a
+component library. The font is Manrope, which Next.js downloads while building, and the
+icons are from Phosphor (MIT).
+
 ### Choices the brief left open
 
 - Guests can book up to 60 days ahead, with at least one hour of notice.
 - A gap between meetings counts before and after each one. It starts at none.
 - A new host starts with Monday to Friday, 9:00 to 17:00, so the link works at once.
-- Changing the hours or the meeting length doesn't touch meetings that are booked.
+- Changing the hours, days off or the meeting length doesn't touch meetings that are
+  booked. A booking that is moved keeps its own length.
 - The host's title and place are shown as they are now, so a new video link reaches
   guests who booked earlier.
 
@@ -118,7 +128,7 @@ The app runs anywhere that runs Next.js, with any Postgres. For Vercel and Neon:
 ## AI use
 
 I used Claude Code (Anthropic's Claude Opus) for most of this project: planning,
-writing the code, tests and documents, and trying the app in a browser. I chose the
-direction and approved the plan before it was built.
+designing the interface, writing the code, tests and documents, and trying the app in a
+browser. I chose the direction and approved the plan before it was built.
 
 I didn't start from a template, tutorial or other repository.

@@ -1,6 +1,7 @@
 'use client';
 
 import { DateTime } from 'luxon';
+import { Icon } from './icon';
 
 type Props = {
   /** "2027-01" */
@@ -28,10 +29,10 @@ export function MonthCalendar({ month, freeDays, selectedDay, onSelectDay, onCha
       <div className="calendar-head">
         <h2 aria-live="polite">{firstDay.toFormat('LLLL yyyy')}</h2>
         <button type="button" aria-label="Previous month" disabled={!hasEarlier} onClick={() => move(-1)}>
-          ‹
+          <Icon name="caret-left" />
         </button>
         <button type="button" aria-label="Next month" disabled={!hasLater} onClick={() => move(1)}>
-          ›
+          <Icon name="caret-right" />
         </button>
       </div>
       <div className="calendar-grid">

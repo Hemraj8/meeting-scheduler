@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { dayKey, formatDay, formatTime, formatTimeRange } from '@/lib/format';
+import { dayKey, formatDay, formatTime, minuteOfDay } from '@/lib/format';
+import { Clocks, type Person } from './clocks';
+import { Icon } from './icon';
 import { MonthCalendar } from './month-calendar';
 import { TimeZoneSelect } from './time-zone-select';
 import { useBrowserTimeZone } from './use-browser-time-zone';
@@ -11,14 +13,23 @@ type Props = {
   slots: string[];
   meetingMinutes: number;
   timeZones: string[];
-  /** Shown above the list of times, for example when a time was just taken. */
+  /** Everyone who joins besides the visitor, so the visitor sees the time on their clocks. */
+  others: Person[];
+  /** Shown above the calendar, for example when a time was just taken. */
   message?: React.ReactNode;
   /** What to show once a time is chosen: the rest of the form. */
   children: (slot: string, timeZone: string) => React.ReactNode;
 };
 
 /** Calendar, times and time zone. Used for booking a meeting and for moving one. */
-export function TimePicker({ slots, meetingMinutes, timeZones, message, children }: Props) {
+export function TimePicker({
+  slots,
+  meetingMinutes,
+  timeZones,
+  others,
+  message,
+  children,
+}: Props) {
   const browserZone = useBrowserTimeZone();
   const [chosenZone, setChosenZone] = useState<string>();
   const [chosenMonth, setChosenMonth] = useState<string>();
@@ -39,9 +50,15 @@ export function TimePicker({ slots, meetingMinutes, timeZones, message, children
     return byDay;
   }, [slots, timeZone]);
 
-  if (!timeZone) return <p className="muted">Loading times…</p>;
+  if (!timeZone) return <p className="picker muted">Loading times…</p>;
   if (slots.length === 0) {
-    return <p className="message">There are no free times right now. Please check again later.</p>;
+    return (
+      <div className="picker">
+        <p className="picker-message message">
+          There are no free times right now. Please check again later.
+        </p>
+      </div>
+    );
   }
 
   // After a failed booking the server sends new slots without the taken one. This
@@ -58,8 +75,10 @@ export function TimePicker({ slots, meetingMinutes, timeZones, message, children
   }
 
   return (
-    <div className="booking">
-      <div className="stack">
+    <div className={slot ? 'picker has-time' : 'picker'}>
+      {/* Above the calendar, because on a phone the times start below the screen. */}
+      {!slot && message && <div className="picker-message">{message}</div>}
+      <div className="picker-days stack-large">
         <MonthCalendar
           month={month}
           freeDays={new Set(slotsByDay.keys())}
@@ -82,12 +101,16 @@ export function TimePicker({ slots, meetingMinutes, timeZones, message, children
       </div>
 
       {slot ? (
-        <div className="stack">
-          <div>
-            <h2>{formatDay(slot, timeZone)}</h2>
-            <p>{formatTimeRange(slot, endOf(slot, meetingMinutes), timeZone)}</p>
+        <div className="stack-large">
+          <div className="chosen">
+            <Clocks
+              startsAt={slot}
+              meetingMinutes={meetingMinutes}
+              people={[{ name: 'You', timeZone }, ...others]}
+            />
             <button type="button" className="button-quiet" onClick={() => setChosenSlot(undefined)}>
-              Change time
+              <Icon name="arrow-left" />
+              Pick another time
             </button>
           </div>
           {children(slot, timeZone)}
@@ -95,21 +118,43 @@ export function TimePicker({ slots, meetingMinutes, timeZones, message, children
       ) : (
         <div className="stack">
           <h2>{formatDay(slotsByDay.get(day)![0], timeZone)}</h2>
-          {message}
-          <ul className="times">
-            {slotsByDay.get(day)!.map((time) => (
-              <li key={time}>
-                <button type="button" onClick={() => setChosenSlot(time)}>
-                  {formatTime(time, timeZone)}
-                </button>
-              </li>
+          <div className="times">
+            {groupByPartOfDay(slotsByDay.get(day)!, timeZone).map(({ name, times }) => (
+              <section key={name}>
+                <h3>{name}</h3>
+                <ul>
+                  {times.map((time) => (
+                    <li key={time}>
+                      <button type="button" onClick={() => setChosenSlot(time)}>
+                        {formatTime(time, timeZone)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-const endOf = (slot: string, minutes: number) =>
-  new Date(new Date(slot).getTime() + minutes * 60_000);
+/** Splits a day's times into morning, afternoon and evening, and leaves out empty parts. */
+function groupByPartOfDay(slots: string[], timeZone: string) {
+  const groups = [
+    { name: 'Morning', until: 12 * 60 },
+    { name: 'Afternoon', until: 17 * 60 },
+    { name: 'Evening', until: 24 * 60 },
+  ];
+  return groups
+    .map(({ name, until }, i) => {
+      const from = groups[i - 1]?.until ?? 0;
+      const times = slots.filter((slot) => {
+        const minute = minuteOfDay(slot, timeZone);
+        return minute >= from && minute < until;
+      });
+      return { name, times };
+    })
+    .filter(({ times }) => times.length > 0);
+}

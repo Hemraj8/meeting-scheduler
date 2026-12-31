@@ -2,11 +2,13 @@ import { eq } from 'drizzle-orm';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { Avatar } from '@/components/avatar';
 import { BookingForm } from '@/components/booking-form';
+import { Icon } from '@/components/icon';
 import { db } from '@/db';
 import { hosts } from '@/db/schema';
 import { getFreeSlotsForHost } from '@/lib/bookings';
-import { listTimeZones } from '@/lib/time-zones';
+import { cityOf, listTimeZones } from '@/lib/time-zones';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,18 +31,33 @@ export default async function BookPage({ params }: Props) {
   const slots = await getFreeSlotsForHost(host);
 
   return (
-    <main className="page stack-large">
-      <header>
-        <p className="muted">{host.name}</p>
-        <h1>{host.meetingTitle}</h1>
-        <p className="muted">{host.meetingMinutes} minutes</p>
-      </header>
-      <BookingForm
-        slug={slug}
-        meetingMinutes={host.meetingMinutes}
-        slots={slots.map((slot) => slot.toISOString())}
-        timeZones={listTimeZones()}
-      />
+    <main className="page page-guest">
+      <div className="pick">
+        <header className="pick-intro">
+          <Avatar name={host.name} />
+          <div>
+            <p className="muted">{host.name}</p>
+            <h1>{host.meetingTitle}</h1>
+          </div>
+          <ul className="facts">
+            <li>
+              <Icon name="clock" />
+              {host.meetingMinutes} minutes
+            </li>
+            <li>
+              <Icon name="map-pin" />
+              {host.name.split(' ')[0]} is in {cityOf(host.timeZone)}
+            </li>
+          </ul>
+        </header>
+        <BookingForm
+          slug={slug}
+          meetingMinutes={host.meetingMinutes}
+          slots={slots.map((slot) => slot.toISOString())}
+          timeZones={listTimeZones()}
+          others={[{ name: host.name, timeZone: host.timeZone }]}
+        />
+      </div>
     </main>
   );
 }
