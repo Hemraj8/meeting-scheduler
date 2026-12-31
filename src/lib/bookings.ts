@@ -1,6 +1,6 @@
 import { and, asc, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '@/db';
-import { bookings, hosts, weeklyHours, type Host } from '@/db/schema';
+import { bookings, daysOff, hosts, weeklyHours, type Host } from '@/db/schema';
 import { getFreeSlots } from './slots';
 
 export type NewBooking = {
@@ -22,6 +22,7 @@ export async function getFreeSlotsForHost(host: Host, connection: Connection = d
   const gapAgo = new Date(now.getTime() - host.gapMinutes * 60_000);
 
   const hours = await connection.select().from(weeklyHours).where(eq(weeklyHours.hostId, host.id));
+  const off = await connection.select().from(daysOff).where(eq(daysOff.hostId, host.id));
   const busy = await connection
     .select({ startsAt: bookings.startsAt, endsAt: bookings.endsAt })
     .from(bookings)
@@ -31,6 +32,7 @@ export async function getFreeSlotsForHost(host: Host, connection: Connection = d
 
   return getFreeSlots({
     hours,
+    daysOff: off,
     busy,
     now,
     timeZone: host.timeZone,

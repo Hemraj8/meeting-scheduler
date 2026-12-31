@@ -1,9 +1,11 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, gte } from 'drizzle-orm';
 import type { Metadata } from 'next';
+import { DaysOffEditor } from '@/components/days-off-editor';
 import { HostHeader } from '@/components/host-header';
 import { SettingsForm } from '@/components/settings-form';
 import { db } from '@/db';
-import { weeklyHours } from '@/db/schema';
+import { daysOff, weeklyHours } from '@/db/schema';
+import { dayKey } from '@/lib/format';
 import { requireHost } from '@/lib/session';
 import { listTimeZones } from '@/lib/time-zones';
 
@@ -21,6 +23,13 @@ export default async function SettingsPage() {
     .where(eq(weeklyHours.hostId, host.id))
     .orderBy(asc(weeklyHours.weekday), asc(weeklyHours.startMinute));
 
+  const today = dayKey(new Date(), host.timeZone);
+  const upcomingDaysOff = await db
+    .select()
+    .from(daysOff)
+    .where(and(eq(daysOff.hostId, host.id), gte(daysOff.lastDay, today)))
+    .orderBy(asc(daysOff.firstDay));
+
   return (
     <div className="page">
       <HostHeader current="settings" />
@@ -37,6 +46,7 @@ export default async function SettingsPage() {
           }}
           timeZones={listTimeZones()}
         />
+        <DaysOffEditor daysOff={upcomingDaysOff} today={today} />
       </main>
     </div>
   );
