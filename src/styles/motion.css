@@ -82,6 +82,11 @@
     animation: count-up 1.3s var(--arrive);
   }
 
+  /* The long hand runs round the clock while the short one goes to its hour. */
+  .clock-face line {
+    animation: turn 1.8s 0.3s var(--arrive) backwards;
+  }
+
   /* The days appear corner to corner, as a wave. Quick, because guests are here to click. */
   .calendar-grid button {
     animation: pop-in 0.25s calc(var(--order) * 0.02s) var(--bounce) backwards;
@@ -171,6 +176,13 @@
   from {
     opacity: 0;
     transform: translateY(100%);
+  }
+}
+
+/* From twelve o'clock to wherever the hand belongs. */
+@keyframes turn {
+  from {
+    transform: rotate(0);
   }
 }
 
