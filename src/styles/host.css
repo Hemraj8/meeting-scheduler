@@ -207,34 +207,21 @@
   margin: 0 auto;
 }
 
-/* Availability: the whole week stays in view on the left, the fields are on the right. */
+/* Availability. Every section has its name on the left and its fields on the right. */
 
-.availability {
+.split {
   display: grid;
-  grid-template-columns: 288px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 24px 40px;
   align-items: start;
-}
-
-.availability > aside {
-  position: sticky;
-  top: 24px;
-  /* On a low window the panel scrolls by itself, so the save button is never cut off. */
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  border-radius: var(--radius-card);
-  background: var(--ink);
-  color: #fff;
+  padding: 32px;
 }
 
 .week {
-  display: grid;
-  gap: 16px;
-  padding: 24px;
-}
-
-.week h2 {
-  font-size: 1rem;
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: #fff;
+  align-items: center;
 }
 
 .week .hint,
@@ -257,23 +244,25 @@
   letter-spacing: 0;
 }
 
-.week li {
+.week ul {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 48px;
-  gap: 12px;
-  align-items: center;
-  padding: 4px 0;
-  font-size: 0.875rem;
-  font-weight: 600;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.week li > :last-child {
-  text-align: right;
+.week li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .week .day-strip {
-  height: 16px;
+  width: 100%;
+  height: 24px;
   background: linear-gradient(
     to right,
     #2a2c33 29.17%,
@@ -283,23 +272,26 @@
 }
 
 .save-bar {
-  display: grid;
-  gap: 12px;
-  padding: 16px 24px 24px;
-  border-top: 1px solid #41444e;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  position: sticky;
+  bottom: 16px;
+  padding: 16px 16px 16px 32px;
+  border-radius: 16px;
   background: var(--ink);
   color: #fff;
 }
 
-.availability > aside :focus-visible {
+.save-bar :focus-visible {
   outline-color: var(--free);
 }
 
 .save-status {
   display: flex;
   gap: 8px;
-  font-size: 0.875rem;
 }
 
 .save-status .icon {
@@ -307,16 +299,11 @@
 }
 
 .save-bar .button {
-  background: #41444e;
-}
-
-/* Yellow only when there is something to save. */
-.save-bar.is-changed .button {
   background: var(--free);
   color: var(--ink);
 }
 
-.save-bar.is-changed .button:hover {
+.save-bar .button:hover {
   background: #ffc400;
 }
 
@@ -326,30 +313,6 @@
 
 .save-bar .button-quiet:hover {
   background: #2a2c33;
-}
-
-.card-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px 24px;
-}
-
-.field-inline {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.875rem;
-}
-
-.field-inline label {
-  flex: none;
-  font-weight: 600;
-}
-
-.field-inline select {
-  max-width: 240px;
 }
 
 .field-pair {
@@ -370,7 +333,15 @@
   border-top: 1px solid var(--line);
 }
 
+/* The card has its own space at the top and the bottom. */
+.hours > li:first-child {
+  min-height: 52px;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .hours > li:last-child {
+  min-height: 52px;
   padding-bottom: 0;
 }
 
@@ -506,6 +477,11 @@
   font-weight: 600;
 }
 
+.days-off li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .days-off-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
@@ -519,39 +495,10 @@
   }
 }
 
-/* Below this, two ranges no longer fit on one line beside the panel. */
+/* Below this, two ranges no longer fit on one line beside the section's name. */
 @media (max-width: 1040px) {
-  .availability {
+  .split {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The panel splits in two: the week goes on top, the save bar follows at the bottom. */
-  .availability > aside {
-    display: contents;
-  }
-
-  .week {
-    border-radius: var(--radius-card);
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .save-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    bottom: 8px;
-    order: 1;
-    padding: 16px;
-    border: 0;
-    border-radius: 16px;
-  }
-
-  /* Nothing to save, so nothing in the way. */
-  .save-bar.is-idle {
-    display: none;
   }
 }
 
@@ -569,8 +516,36 @@
     margin-left: auto;
   }
 
-  .share {
+  .share,
+  .split {
     padding: 24px 16px;
+  }
+
+  /* One line per day, because seven days don't fit side by side. */
+  .week ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .week li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 48px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .week li > :nth-child(2) {
+    order: 1;
+    text-align: right;
+  }
+
+  .week .day-strip {
+    height: 16px;
+  }
+
+  .save-bar {
+    bottom: 8px;
+    padding: 16px;
   }
 
   .booking-day {
@@ -629,14 +604,5 @@
 
   .days-off-form {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .field-inline {
-    width: 100%;
-  }
-
-  .field-inline select {
-    max-width: none;
-    font-size: 1rem;
   }
 }

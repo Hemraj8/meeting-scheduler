@@ -38,100 +38,104 @@ export function SettingsForm({ saved, timeZones, children }: Props) {
   }
 
   return (
-    <div className="availability">
-      <aside>
-        <WeekPanel hours={settings.hours} city={cityOf(settings.timeZone)} />
-        <SaveBar
-          formId="settings"
-          state={state}
-          problem={findHoursProblem(settings.hours)}
-          isChanged={!isSame(settings, saved)}
-          isPending={isPending}
-          onDiscard={() => setSettings(saved)}
-        />
-      </aside>
+    <div className="stack">
+      <WeekPanel hours={settings.hours} city={cityOf(settings.timeZone)} />
 
-      <div className="stack">
-        <form id="settings" action={formAction} onSubmit={handleSubmit} className="stack">
-          <section className="card stack">
-            <div className="card-head">
+      <form id="settings" action={formAction} onSubmit={handleSubmit} className="stack">
+        <section className="card split">
+          <div className="stack">
+            <div>
               <h2>Weekly hours</h2>
-              <div className="field-inline">
-                <label htmlFor="timeZone">Time zone</label>
-                <TimeZoneSelect
-                  id="timeZone"
-                  value={settings.timeZone}
-                  onChange={(timeZone) => change({ timeZone })}
-                  timeZones={timeZones}
-                />
-              </div>
+              <p className="muted">When guests can book you, every week.</p>
             </div>
-            <HoursEditor hours={settings.hours} onChange={(hours) => change({ hours })} />
-            <input type="hidden" name="hours" value={JSON.stringify(settings.hours)} />
-          </section>
+            <div className="field">
+              <label htmlFor="timeZone">Time zone</label>
+              <TimeZoneSelect
+                id="timeZone"
+                value={settings.timeZone}
+                onChange={(timeZone) => change({ timeZone })}
+                timeZones={timeZones}
+              />
+            </div>
+          </div>
+          <HoursEditor hours={settings.hours} onChange={(hours) => change({ hours })} />
+          <input type="hidden" name="hours" value={JSON.stringify(settings.hours)} />
+        </section>
 
-          <section className="card stack">
+        <section className="card split">
+          <div>
             <h2>The meeting</h2>
-            <div className="field-pair">
-              <div className="field">
-                <label htmlFor="meetingTitle">Title</label>
-                <input
-                  id="meetingTitle"
-                  name="meetingTitle"
-                  required
-                  maxLength={100}
-                  value={settings.meetingTitle}
-                  onChange={(e) => change({ meetingTitle: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="meetingPlace">Where</label>
-                <input
-                  id="meetingPlace"
-                  name="meetingPlace"
-                  maxLength={300}
-                  placeholder="A video link, phone number or address"
-                  value={settings.meetingPlace}
-                  onChange={(e) => change({ meetingPlace: e.target.value })}
-                />
-                <p className="hint">Guests see this after they book.</p>
-              </div>
-              <div className="field">
-                <label htmlFor="meetingMinutes">Length</label>
-                <select
-                  id="meetingMinutes"
-                  name="meetingMinutes"
-                  value={settings.meetingMinutes}
-                  onChange={(e) => change({ meetingMinutes: Number(e.target.value) })}
-                >
-                  {MEETING_LENGTHS.map((minutes) => (
-                    <option key={minutes} value={minutes}>
-                      {minutes} minutes
-                    </option>
-                  ))}
-                </select>
-                <p className="hint">Meetings that are already booked keep their length.</p>
-              </div>
-              <div className="field">
-                <label htmlFor="gapMinutes">Gap between meetings</label>
-                <select
-                  id="gapMinutes"
-                  name="gapMinutes"
-                  value={settings.gapMinutes}
-                  onChange={(e) => change({ gapMinutes: Number(e.target.value) })}
-                >
-                  {GAP_LENGTHS.map((minutes) => (
-                    <option key={minutes} value={minutes}>
-                      {minutes === 0 ? 'No gap' : `${minutes} minutes`}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <p className="muted">What guests see and how long it takes.</p>
+          </div>
+          <div className="field-pair">
+            <div className="field">
+              <label htmlFor="meetingTitle">Title</label>
+              <input
+                id="meetingTitle"
+                name="meetingTitle"
+                required
+                maxLength={100}
+                value={settings.meetingTitle}
+                onChange={(e) => change({ meetingTitle: e.target.value })}
+              />
             </div>
-          </section>
-        </form>
-        {children}
-      </div>
+            <div className="field">
+              <label htmlFor="meetingPlace">Where</label>
+              <input
+                id="meetingPlace"
+                name="meetingPlace"
+                maxLength={300}
+                placeholder="A video link, phone number or address"
+                value={settings.meetingPlace}
+                onChange={(e) => change({ meetingPlace: e.target.value })}
+              />
+              <p className="hint">Guests see this after they book.</p>
+            </div>
+            <div className="field">
+              <label htmlFor="meetingMinutes">Length</label>
+              <select
+                id="meetingMinutes"
+                name="meetingMinutes"
+                value={settings.meetingMinutes}
+                onChange={(e) => change({ meetingMinutes: Number(e.target.value) })}
+              >
+                {MEETING_LENGTHS.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes} minutes
+                  </option>
+                ))}
+              </select>
+              <p className="hint">Booked meetings keep their length.</p>
+            </div>
+            <div className="field">
+              <label htmlFor="gapMinutes">Gap between meetings</label>
+              <select
+                id="gapMinutes"
+                name="gapMinutes"
+                value={settings.gapMinutes}
+                onChange={(e) => change({ gapMinutes: Number(e.target.value) })}
+              >
+                {GAP_LENGTHS.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes === 0 ? 'No gap' : `${minutes} minutes`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      {children}
+
+      <SaveBar
+        formId="settings"
+        state={state}
+        problem={findHoursProblem(settings.hours)}
+        isChanged={!isSame(settings, saved)}
+        isPending={isPending}
+        onDiscard={() => setSettings(saved)}
+      />
     </div>
   );
 }
