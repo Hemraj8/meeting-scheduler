@@ -33,11 +33,18 @@
     animation-delay: 0.46s;
   }
 
-  /* Shorter behind the sign-in, because hosts see these pages every day. */
+  /* Shorter behind the sign-in, because hosts see these pages every day. Each page comes
+     from the side its tab is on. */
   .share,
-  .share ~ .stack,
+  .share ~ .stack {
+    animation: from-left 0.4s var(--arrive) backwards;
+  }
+
   .week,
-  .split,
+  .split {
+    animation: from-right 0.4s var(--arrive) backwards;
+  }
+
   .sign-in .card,
   .booking-card {
     animation: rise 0.35s var(--arrive) backwards;
@@ -143,6 +150,20 @@
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
   }
 }
 

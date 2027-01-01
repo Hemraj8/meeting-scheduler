@@ -1,19 +1,12 @@
-import Link from 'next/link';
 import { logOut } from '@/actions/auth';
 import { Brand } from './brand';
+import { HostTabs } from './host-tabs';
 
-export function HostHeader({ current }: { current: 'dashboard' | 'settings' }) {
+export function HostHeader() {
   return (
     <header className="site-header">
       <Brand />
-      <nav aria-label="Main">
-        <Link href="/dashboard" aria-current={current === 'dashboard' ? 'page' : undefined}>
-          Meetings
-        </Link>
-        <Link href="/settings" aria-current={current === 'settings' ? 'page' : undefined}>
-          Availability
-        </Link>
-      </nav>
+      <HostTabs />
       <form action={logOut}>
         <button type="submit" className="button-quiet">
           Sign out

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { CancelButton } from '@/components/cancel-button';
 import { CopyLink } from '@/components/copy-link';
 import { DayStrip } from '@/components/day-strip';
-import { HostHeader } from '@/components/host-header';
 import type { Booking } from '@/db/schema';
 import { getFreeSlotsForHost, getUpcomingBookings } from '@/lib/bookings';
 import { dayKey, formatDay, formatDayParts, formatTime } from '@/lib/format';
@@ -25,58 +24,55 @@ export default async function DashboardPage() {
   const url = `${protocol}://${domain}/book/${host.slug}`;
 
   return (
-    <div className="page">
-      <HostHeader current="dashboard" />
-      <main className="stack-large">
-        <h1>Meetings</h1>
+    <main className="stack-large">
+      <h1>Meetings</h1>
 
-        <section className="share">
-          <div>
-            <h2>Your link</h2>
-            <p className="muted">
-              {host.meetingTitle}, {host.meetingMinutes} minutes.{' '}
-              <Link href={`/book/${host.slug}`}>See what guests see</Link>
-            </p>
-          </div>
-          <CopyLink url={url} />
-          {(!hasFreeTimes || !host.meetingPlace) && (
-            <div className="share-warnings">
-              {!hasFreeTimes && (
-                <p className="message">
-                  Guests see no free times right now. <Link href="/settings">Check your hours</Link>
-                </p>
-              )}
-              {!host.meetingPlace && (
-                <p className="message">
-                  Guests don’t know where to meet you yet.{' '}
-                  <Link href="/settings">Add a video link or address</Link>
-                </p>
-              )}
-            </div>
-          )}
-        </section>
-
-        <section className="stack">
-          <div className="section-head">
-            <h2>Coming up</h2>
-            {upcoming.length > 0 && (
-              <p className="hint">Times are in {zoneLabel(host.timeZone)}</p>
+      <section className="share">
+        <div>
+          <h2>Your link</h2>
+          <p className="muted">
+            {host.meetingTitle}, {host.meetingMinutes} minutes.{' '}
+            <Link href={`/book/${host.slug}`}>See what guests see</Link>
+          </p>
+        </div>
+        <CopyLink url={url} />
+        {(!hasFreeTimes || !host.meetingPlace) && (
+          <div className="share-warnings">
+            {!hasFreeTimes && (
+              <p className="message">
+                Guests see no free times right now. <Link href="/settings">Check your hours</Link>
+              </p>
+            )}
+            {!host.meetingPlace && (
+              <p className="message">
+                Guests don’t know where to meet you yet.{' '}
+                <Link href="/settings">Add a video link or address</Link>
+              </p>
             )}
           </div>
-          {upcoming.length === 0 ? (
-            <div className="empty">
-              <DayStrip free={[{ startMinute: 9 * 60, endMinute: 17 * 60 }]} />
-              <h3>Nothing booked yet</h3>
-              <p className="muted">Share your link and meetings will show up here.</p>
-            </div>
-          ) : (
-            groupByDay(upcoming, host.timeZone).map((bookings) => (
-              <BookingDay key={bookings[0].id} bookings={bookings} timeZone={host.timeZone} />
-            ))
+        )}
+      </section>
+
+      <section className="stack">
+        <div className="section-head">
+          <h2>Coming up</h2>
+          {upcoming.length > 0 && (
+            <p className="hint">Times are in {zoneLabel(host.timeZone)}</p>
           )}
-        </section>
-      </main>
-    </div>
+        </div>
+        {upcoming.length === 0 ? (
+          <div className="empty">
+            <DayStrip free={[{ startMinute: 9 * 60, endMinute: 17 * 60 }]} />
+            <h3>Nothing booked yet</h3>
+            <p className="muted">Share your link and meetings will show up here.</p>
+          </div>
+        ) : (
+          groupByDay(upcoming, host.timeZone).map((bookings) => (
+            <BookingDay key={bookings[0].id} bookings={bookings} timeZone={host.timeZone} />
+          ))
+        )}
+      </section>
+    </main>
   );
 }
 
