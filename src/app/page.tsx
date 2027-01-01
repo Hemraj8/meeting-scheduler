@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { BookingDemo } from '@/components/booking-demo';
 import { Brand } from '@/components/brand';
 import { DayStrip } from '@/components/day-strip';
 import { RunningClocks } from '@/components/running-clocks';
@@ -50,6 +51,8 @@ export default async function HomePage() {
             </p>
           </figure>
         </section>
+
+        <BookingDemo />
 
         <ol className="steps">
           <li>

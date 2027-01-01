@@ -33,6 +33,39 @@
     animation-delay: 0.46s;
   }
 
+  /* The demo plays in this order: pointer to the day, day, times, pointer to the time,
+     time, booked. The delays below are one timeline, counted from the start. */
+  .demo .button-quiet {
+    display: inline-flex;
+  }
+
+  .is-playing .demo-pointer {
+    animation: point 3s 0.2s var(--arrive);
+  }
+
+  .is-playing .demo-day.is-chosen {
+    animation: choose-day 0.35s 1.1s var(--bounce) backwards;
+  }
+
+  .is-playing .demo-times > * {
+    animation: from-right 0.4s 1.3s var(--arrive) backwards;
+  }
+
+  .is-playing .demo-times > .is-chosen {
+    animation:
+      from-right 0.4s 1.3s var(--arrive) backwards,
+      choose-time 0.35s 2.5s var(--bounce) backwards;
+  }
+
+  .is-playing .demo-booked {
+    animation: pop-in 0.5s 3s var(--bounce) backwards;
+  }
+
+  /* Holds everything at its first picture until the demo is on screen. */
+  .is-waiting * {
+    animation-play-state: paused !important;
+  }
+
   /* Shorter behind the sign-in, because hosts see these pages every day. Each page comes
      from the side its tab is on. */
   .share,
@@ -223,6 +256,54 @@
   from,
   to {
     color: transparent;
+  }
+}
+
+/* To Thursday the 14th, a short rest, then to 3:00 PM. Each part slows down at its end. */
+@keyframes point {
+  from {
+    left: 12%;
+    top: 90%;
+    opacity: 0;
+  }
+  30%,
+  42% {
+    left: 42%;
+    top: 104px;
+    opacity: 1;
+  }
+  76%,
+  90% {
+    left: 82%;
+    top: 144px;
+    opacity: 1;
+  }
+  to {
+    left: 82%;
+    top: 144px;
+    opacity: 0;
+  }
+}
+
+/* A press. It uses "scale", because the times already use "transform" to slide in. */
+@keyframes choose-day {
+  from {
+    background: var(--free);
+    color: var(--ink);
+  }
+  40% {
+    scale: 0.85;
+  }
+}
+
+@keyframes choose-time {
+  from {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--field-line);
+  }
+  40% {
+    scale: 0.85;
   }
 }
 
