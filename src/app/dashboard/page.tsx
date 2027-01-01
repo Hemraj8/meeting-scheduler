@@ -7,7 +7,7 @@ import { DayStrip } from '@/components/day-strip';
 import { HostHeader } from '@/components/host-header';
 import type { Booking } from '@/db/schema';
 import { getFreeSlotsForHost, getUpcomingBookings } from '@/lib/bookings';
-import { dayKey, formatDayParts, formatTime } from '@/lib/format';
+import { dayKey, formatDay, formatDayParts, formatTime } from '@/lib/format';
 import { requireHost } from '@/lib/session';
 import { cityOf, zoneLabel } from '@/lib/time-zones';
 
@@ -121,7 +121,14 @@ function BookingRow({ booking, timeZone }: { booking: Booking; timeZone: string 
         </p>
         {booking.note && <p className="note">{booking.note}</p>}
       </div>
-      {isCancelled ? <span className="tag">Cancelled</span> : <CancelButton bookingId={booking.id} />}
+      {isCancelled ? (
+        <span className="tag">Cancelled</span>
+      ) : (
+        <CancelButton
+          bookingId={booking.id}
+          meeting={`${booking.guestName}, ${formatDay(booking.startsAt, timeZone)} at ${formatTime(booking.startsAt, timeZone)}`}
+        />
+      )}
     </li>
   );
 }
