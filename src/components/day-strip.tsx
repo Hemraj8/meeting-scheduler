@@ -2,6 +2,9 @@ type Range = { startMinute: number; endMinute: number };
 
 const MINUTES_PER_DAY = 24 * 60;
 
+/** The dark ends of the bar: before 7 AM and from 9 PM. */
+export const isNight = (minute: number) => minute < 7 * 60 || minute >= 21 * 60;
+
 /**
  * A whole day as a bar, from midnight to midnight. Free time is yellow, a meeting is
  * black. The text next to it says the same, so screen readers skip the bar.
