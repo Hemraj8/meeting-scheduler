@@ -37,12 +37,6 @@
   animation: appear 0.2s 0.5s both;
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
 /* The host's link is what this page is for, so it is the loudest thing on it. */
 
 .share {
