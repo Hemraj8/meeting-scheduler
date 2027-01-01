@@ -26,6 +26,34 @@
   letter-spacing: -0.045em;
 }
 
+/* Keeps each number on one line with its clock. */
+.hero-text h1 span {
+  white-space: nowrap;
+}
+
+/* Sized in em, so the clock follows the headline when that gets smaller. */
+.clock-face {
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.08em;
+  fill: var(--ink);
+}
+
+.clock-face line {
+  /* The middle of the clock, so the hands turn around it. */
+  transform-origin: 24px 24px;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.hand-long {
+  stroke: #fff;
+}
+
+.hand-short {
+  stroke: var(--free);
+}
+
 .example {
   display: grid;
   gap: 24px;

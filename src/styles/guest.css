@@ -72,8 +72,75 @@
   align-content: start;
 }
 
-.picker-message {
+.picker-bar,
+.picker-message,
+.week-times {
   grid-column: 1 / -1;
+}
+
+.picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 44px;
+}
+
+.picker-bar .button-quiet {
+  margin-left: -12px;
+}
+
+.picker-zone {
+  /* Gets narrower before it moves to a line of its own. */
+  flex: 1 1 280px;
+  max-width: 436px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.picker-zone label {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Month or week. Works like the tabs in the host's header: one white tab that slides. */
+.view-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 88px);
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.view-switch::before {
+  content: '';
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 8px;
+  background: var(--card);
+  transition: transform 0.4s var(--arrive);
+}
+
+.view-switch:has(button:last-child[aria-pressed='true'])::before {
+  transform: translateX(100%);
+}
+
+.view-switch button {
+  position: relative;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  transition: color var(--move);
+}
+
+.view-switch button:hover,
+.view-switch button[aria-pressed='true'] {
+  color: var(--ink);
 }
 
 .calendar-head {
@@ -151,6 +218,86 @@
   color: var(--free);
 }
 
+/* A dot under today's date. */
+.is-today {
+  position: relative;
+}
+
+.is-today::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A week: one column for each day, one row for each time. */
+
+.week-scroll {
+  /* As much as fits on the screen below the rest of the card. */
+  max-height: max(440px, 100vh - 336px);
+  overflow: auto;
+  /* Fades out at the bottom, so it is clear that there is more. The space below the last
+     row is as tall as the fade, which leaves that row fully visible at the end. */
+  padding: 0 3px 32px;
+  margin: 0 -5px -32px;
+  mask-image: linear-gradient(to top, transparent, #000 32px);
+}
+
+.week-times table {
+  width: 100%;
+  /* The space is inside the cells. Between them, times would show through the headings. */
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.week-times th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 0 8px;
+  background: var(--card);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.week-times th strong {
+  display: block;
+  padding-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.week-times td {
+  height: 48px;
+  padding: 2px;
+}
+
+.week-times td button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--free-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color var(--move), transform var(--move);
+}
+
+.week-times td button:hover {
+  background: var(--free);
+}
+
+.week-times td button:active {
+  transform: scale(0.94);
+}
+
 /* As tall as the month's name and arrows, so both titles sit on one line. */
 .times-day {
   line-height: 44px;
@@ -218,8 +365,22 @@
   font-size: 0.875rem;
 }
 
-.chosen .button-quiet {
-  margin: 0 -12px -8px;
+/* Grey shapes while the times load */
+
+.picker-loading i {
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.picker-loading .calendar-grid {
+  padding-top: 86px;
+}
+
+.picker-loading .times {
+  gap: 8px;
+  align-content: start;
+  padding-top: 61px;
 }
 
 /* The page of one booking */
@@ -308,8 +469,22 @@
     gap: 32px;
   }
 
+  /* Seven columns don't fit a phone. The switch stays if the week is already open. */
+  .picker:not(.is-week) .view-switch {
+    display: none;
+  }
+
+  .picker-zone {
+    max-width: none;
+  }
+
+  .week-times table {
+    min-width: 560px;
+  }
+
   /* On a phone the form would start below the calendar, out of sight. */
-  .picker.has-time .picker-days {
+  .picker.has-time .picker-days,
+  .picker.has-time .picker-zone {
     display: none;
   }
 

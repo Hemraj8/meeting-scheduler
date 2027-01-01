@@ -8,7 +8,7 @@ times on their own clock, and books one. No account needed for guests.
 **Try it: [book a time with Maya](https://meeting-scheduler-sand.vercel.app/book/maya)**, or
 [sign in as the host](https://meeting-scheduler-sand.vercel.app/login) with the demo account below.
 
-![Picking a time: free days are yellow, the chosen day is black](docs/booking-page.jpg)
+![Picking a time: seven days next to each other, with every free time in yellow](docs/booking-page.jpg)
 
 The one-page plan behind it is in [docs/PRD.md](docs/PRD.md).
 
@@ -58,9 +58,9 @@ tests/            free times, bookings, forms, sign-in, dates and the calendar f
 
 When a guest opens a link, the server loads the host's weekly hours, days off and
 bookings, and [`src/lib/slots.ts`](src/lib/slots.ts) turns them into a list of free
-moments. The browser groups those by day in the guest's time zone. When the guest
-books, the server works the list out again, checks that the chosen time is on it, and
-saves the booking.
+moments. The browser groups those by day in the guest's time zone, and shows them as a
+month or as a week. When the guest books, the server works the list out again, checks
+that the chosen time is on it, and saves the booking.
 
 ## Main decisions
 
@@ -99,6 +99,9 @@ icons are from Phosphor (MIT).
 
 ### Choices the brief left open
 
+- Guests can switch to a week, to compare days without clicking through them. It starts
+  today and not on Monday, so it is never mostly over. Phones only get the month, because
+  seven columns don't fit.
 - Guests can book up to 60 days ahead, with at least one hour of notice.
 - A gap between meetings counts before and after each one. It starts at none.
 - A new host starts with Monday to Friday, 9:00 to 17:00, so the link works at once.
@@ -138,4 +141,6 @@ I used Claude Code (Anthropic's Claude Opus) for most of this project: planning,
 designing the interface, writing the code, tests and documents, and trying the app in a
 browser. I chose the direction and approved the plan before it was built.
 
-I didn't start from a template, tutorial or other repository.
+I didn't start from a template, tutorial or other repository. I did look at other
+scheduling apps: the week view is an idea from Cal.com and SavvyCal, and the small clocks
+in the headline are inspired by Cal.com's. The code and the design are this project's own.

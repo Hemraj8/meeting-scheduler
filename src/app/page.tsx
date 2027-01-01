@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Brand } from '@/components/brand';
+import { ClockFace } from '@/components/clock-face';
 import { Clocks } from '@/components/clocks';
 import { DayStrip } from '@/components/day-strip';
 import { getSignedInHost } from '@/lib/session';
@@ -24,7 +25,16 @@ export default async function HomePage() {
         <section className="hero">
           <div className="hero-text">
             {/* True all year: neither country changes its clocks. */}
-            <h1>Nine in Nairobi is three in Tokyo.</h1>
+            <h1>
+              <span>
+                Nine <ClockFace hour={9} />
+              </span>{' '}
+              in Nairobi is{' '}
+              <span>
+                three <ClockFace hour={3} />
+              </span>{' '}
+              in Tokyo.
+            </h1>
             <p className="lead">
               Say when you’re free and share one link. Guests pick a time on their own clock, so
               nobody has to do the maths.
