@@ -48,8 +48,14 @@ export function MonthCalendar({ month, freeDays, selectedDay, onSelectDay, onCha
             <button
               key={key}
               type="button"
-              // Puts the 1st under its weekday. The other days follow on their own.
-              style={day.day === 1 ? { gridColumnStart: day.weekday } : undefined}
+              style={
+                {
+                  // Puts the 1st under its weekday. The other days follow on their own.
+                  gridColumnStart: day.day === 1 ? day.weekday : undefined,
+                  // Column plus row, so the days appear corner to corner.
+                  '--order': day.weekday - 1 + Math.floor((day.day + firstDay.weekday - 2) / 7),
+                } as React.CSSProperties
+              }
               disabled={!isFree}
               aria-pressed={key === selectedDay}
               aria-label={`${day.toFormat('cccc d LLLL')}${isFree ? '' : ', no free times'}`}

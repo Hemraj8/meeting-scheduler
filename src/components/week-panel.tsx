@@ -11,7 +11,8 @@ export function WeekPanel({ hours, city }: { hours: HoursRange[]; city: string }
       <div>
         <h2>Your week</h2>
         <p className="week-total">
-          {total} <span>{total === 1 ? 'hour' : 'hours'} open</span>
+          <strong style={{ '--total': Math.floor(total) } as React.CSSProperties}>{total}</strong>{' '}
+          <span>{total === 1 ? 'hour' : 'hours'} open</span>
         </p>
         <p className="hint">Midnight to midnight in {city}.</p>
       </div>
@@ -19,7 +20,11 @@ export function WeekPanel({ hours, city }: { hours: HoursRange[]; city: string }
         {WEEKDAYS.map((dayName, index) => {
           const ranges = hours.filter((range) => range.weekday === index + 1);
           return (
-            <li key={dayName} className={ranges.length === 0 ? 'is-off' : undefined}>
+            <li
+              key={dayName}
+              className={ranges.length === 0 ? 'is-off' : undefined}
+              style={{ '--order': index } as React.CSSProperties}
+            >
               <span>{dayName.slice(0, 3)}</span>
               <span>{ranges.length === 0 ? 'Off' : `${countHours(ranges)} h`}</span>
               <DayStrip free={ranges} />

@@ -231,6 +231,7 @@
 }
 
 .badge {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
@@ -243,6 +244,11 @@
 .badge .icon {
   width: 28px;
   height: 28px;
+}
+
+/* Behind the check mark and out of the layout, so it can't push the mark off centre. */
+.confetti {
+  position: absolute;
 }
 
 .is-cancelled .badge,
