@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { Avatar } from '@/components/avatar';
+import { BackToMeetings } from '@/components/back-to-meetings';
 import { BookingForm } from '@/components/booking-form';
 import { Icon } from '@/components/icon';
 import { db } from '@/db';
@@ -32,6 +33,7 @@ export default async function BookPage({ params }: Props) {
 
   return (
     <main className="page page-guest">
+      <BackToMeetings hostId={host.id} />
       <div className="pick">
         <header className="pick-intro">
           <Avatar name={host.name} />

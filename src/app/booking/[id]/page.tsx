@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BackToMeetings } from '@/components/back-to-meetings';
 import { CancelButton } from '@/components/cancel-button';
 import { Clocks } from '@/components/clocks';
 import { Icon } from '@/components/icon';
@@ -30,6 +31,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className={pageClass}>
+      <BackToMeetings hostId={host.id} />
       <header className="booking-status">
         <span className="badge">
           <Icon name={isCancelled ? 'x' : 'check'} />
@@ -71,7 +73,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         </Link>
       ) : (
         <div className="stack">
-          <div className="button-row">
+          <div className="button-row booking-actions">
             <a href={`/booking/${booking.id}/calendar.ics`} className="button">
               <Icon name="calendar-plus" />
               Add to calendar
