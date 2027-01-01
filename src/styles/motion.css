@@ -1,0 +1,120 @@
+/*
+ * All animations, in one place. Each one plays once, when its element first appears.
+ * Starting states are only written here, so without this file the pages look the same.
+ * People can ask their device for less motion. Then none of this applies.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Things arrive from just below their place. */
+  .hero-text > *,
+  .example,
+  .steps li {
+    animation: rise 0.6s var(--arrive) backwards;
+  }
+
+  .hero-text > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .hero-text > :nth-child(3),
+  .example {
+    animation-delay: 0.16s;
+  }
+
+  .steps li {
+    animation-delay: 0.3s;
+  }
+
+  .steps li:nth-child(2) {
+    animation-delay: 0.38s;
+  }
+
+  .steps li:nth-child(3) {
+    animation-delay: 0.46s;
+  }
+
+  /* Shorter behind the sign-in, because hosts see these pages every day. */
+  .share,
+  .share ~ .stack,
+  .week,
+  .split,
+  .sign-in .card,
+  .booking-card {
+    animation: rise 0.35s var(--arrive) backwards;
+  }
+
+  .share ~ .stack {
+    animation-delay: 0.06s;
+  }
+
+  /* Free time fills in from the left. */
+  .steps .day-strip span,
+  .week .day-strip span {
+    transform-origin: left;
+    animation: fill 0.5s 0.2s var(--arrive) backwards;
+  }
+
+  .steps .day-strip span {
+    animation-delay: 0.7s;
+  }
+
+  /* One meeting travels from midnight to its time on everybody's clock. */
+  .example .is-meeting,
+  .booking-card .is-meeting {
+    animation: travel 1s 0.5s var(--arrive) backwards;
+  }
+
+  .badge {
+    animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  .save-bar {
+    animation: slide-up 0.3s var(--arrive);
+  }
+
+  .dialog[open] {
+    animation: pop 0.2s var(--arrive);
+  }
+
+  .dialog[open]::backdrop {
+    animation: appear 0.2s;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes travel {
+  from {
+    left: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}

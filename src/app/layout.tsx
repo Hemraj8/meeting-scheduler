@@ -4,6 +4,7 @@ import '@/styles/base.css';
 import '@/styles/guest.css';
 import '@/styles/home.css';
 import '@/styles/host.css';
+import '@/styles/motion.css';
 
 // Next downloads the font while building and serves it from our own server, so
 // visitors' browsers never contact Google.
