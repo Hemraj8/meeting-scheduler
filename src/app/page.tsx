@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { BookingDemo } from '@/components/booking-demo';
 import { Brand } from '@/components/brand';
+import { Clocks } from '@/components/clocks';
 import { DayStrip } from '@/components/day-strip';
-import { RunningClocks } from '@/components/running-clocks';
 import { getSignedInHost } from '@/lib/session';
 
 const MORNING = { startMinute: 9 * 60, endMinute: 12 * 60 };
@@ -36,7 +35,7 @@ export default async function HomePage() {
           </div>
           <figure className="example">
             <figcaption>One call, two clocks</figcaption>
-            <RunningClocks
+            <Clocks
               startsAt="2027-01-14T06:00:00Z"
               meetingMinutes={60}
               people={[
@@ -51,8 +50,6 @@ export default async function HomePage() {
             </p>
           </figure>
         </section>
-
-        <BookingDemo />
 
         <ol className="steps">
           <li>
