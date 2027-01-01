@@ -64,13 +64,16 @@ export function TimePicker({
   // After a failed booking the server sends new slots without the taken one. This
   // check then brings the guest back to the list of times.
   const slot = chosenSlot && slots.includes(chosenSlot) ? chosenSlot : undefined;
-  const day = chosenDay && slotsByDay.has(chosenDay) ? chosenDay : [...slotsByDay.keys()][0];
+  // The chosen day, or the next one with free times if it has none left. Days are in
+  // order because the slots are, and text like "2027-01-04" compares like dates do.
+  const days = [...slotsByDay.keys()];
+  const day = days.find((freeDay) => !chosenDay || freeDay >= chosenDay) ?? days[0];
   const month = chosenMonth ?? day.slice(0, 7);
 
   function changeZone(zone: string) {
     setChosenZone(zone);
-    // The same moment can be on another day in the new zone.
-    setChosenDay(slot && dayKey(slot, zone));
+    // A chosen time can be on another day in the new zone. Without one, stay on this day.
+    setChosenDay(slot ? dayKey(slot, zone) : day);
     setChosenMonth(undefined);
   }
 
@@ -101,7 +104,7 @@ export function TimePicker({
       </div>
 
       {slot ? (
-        <div className="stack-large">
+        <div className="stack">
           <div className="chosen">
             <Clocks
               startsAt={slot}
@@ -117,7 +120,7 @@ export function TimePicker({
         </div>
       ) : (
         <div className="stack">
-          <h2>{formatDay(slotsByDay.get(day)![0], timeZone)}</h2>
+          <h2 className="times-day">{formatDay(slotsByDay.get(day)![0], timeZone)}</h2>
           <div className="times">
             {groupByPartOfDay(slotsByDay.get(day)!, timeZone).map(({ name, times }) => (
               <section key={name}>

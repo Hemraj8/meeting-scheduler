@@ -1,7 +1,7 @@
 'use client';
 
 import type { HoursRange } from '@/lib/slots';
-import { formatMinute, WEEKDAYS } from '@/lib/weekly-hours';
+import { findHoursProblem, formatMinute, WEEKDAYS } from '@/lib/weekly-hours';
 import { Icon } from './icon';
 
 const STEP = 15;
@@ -35,6 +35,7 @@ export function HoursEditor({ hours, onChange }: Props) {
         const weekday = index + 1;
         const ranges = hours.filter((range) => range.weekday === weekday);
         const isOn = ranges.length > 0;
+        const isWrong = findHoursProblem(ranges) !== undefined;
         return (
           <li key={dayName}>
             <label className="hours-day">
@@ -52,7 +53,7 @@ export function HoursEditor({ hours, onChange }: Props) {
             {!isOn && <span className="muted hours-off">Not available</span>}
             {isOn && (
               <>
-                <div className="hours-ranges">
+                <div className={isWrong ? 'hours-ranges is-wrong' : 'hours-ranges'}>
                   {ranges.map((range, i) => (
                     <div key={i} className="hours-range">
                       <TimeSelect

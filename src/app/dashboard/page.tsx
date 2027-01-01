@@ -20,7 +20,9 @@ export default async function DashboardPage() {
 
   const requestHeaders = await headers();
   const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http';
-  const url = `${protocol}://${requestHeaders.get('host')}/book/${host.slug}`;
+  // Behind a proxy, "host" can be the server's own name. The forwarded one is what the visitor typed.
+  const domain = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
+  const url = `${protocol}://${domain}/book/${host.slug}`;
 
   return (
     <div className="page">

@@ -13,6 +13,15 @@
   padding-top: 64px;
 }
 
+.back-to-meetings {
+  margin: -32px 0 16px -12px;
+}
+
+/* A grid already puts space between its rows. */
+.stack-large > .back-to-meetings {
+  margin-bottom: -16px;
+}
+
 .pick-intro {
   display: grid;
   gap: 16px;
@@ -142,6 +151,11 @@
   color: var(--free);
 }
 
+/* As tall as the month's name and arrows, so both titles sit on one line. */
+.times-day {
+  line-height: 44px;
+}
+
 .times {
   display: grid;
   gap: 24px;
@@ -197,6 +211,11 @@
 .chosen .clock-time {
   font-size: 1.5rem;
   letter-spacing: -0.015em;
+}
+
+/* Small enough for the day and the time to fit on one line. */
+.chosen .clock > p:not(.clock-time) {
+  font-size: 0.875rem;
 }
 
 .chosen .button-quiet {
@@ -290,5 +309,14 @@
 
   .times {
     max-height: none;
+  }
+
+  .back-to-meetings {
+    margin-top: -8px;
+  }
+
+  /* One full row for the main button, one for the other two. */
+  .booking-actions > .button {
+    width: 100%;
   }
 }
