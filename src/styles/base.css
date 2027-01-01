@@ -1,6 +1,7 @@
 /*
- * Two rules hold the whole design together:
- * yellow means free time or good news, and black means chosen or booked.
+ * Three rules hold the whole design together:
+ * yellow means free time or good news, black means chosen or booked, and red means
+ * that something is wrong or can't be undone.
  * Spacing is 4, 8, 12, 16, 24, 32, 48 or 64. Text is 12, 14, 16, 18, 20, 24, 30, 36 or 60.
  */
 :root {
@@ -231,6 +232,23 @@ button {
 .button-quiet:hover {
   /* See-through, so it shows on white and on grey. */
   background: rgb(23 24 28 / 0.07);
+}
+
+/* Red text opens the question, the red button answers it. */
+.button-quiet.is-danger {
+  color: var(--error);
+}
+
+.button-quiet.is-danger:hover {
+  background: var(--error-soft);
+}
+
+.button.is-danger {
+  background: var(--error);
+}
+
+.button.is-danger:hover {
+  background: #871a0e;
 }
 
 .field {

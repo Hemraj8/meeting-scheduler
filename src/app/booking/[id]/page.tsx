@@ -5,6 +5,8 @@ import { CancelButton } from '@/components/cancel-button';
 import { Clocks } from '@/components/clocks';
 import { Icon } from '@/components/icon';
 import { getBooking, minutesOf } from '@/lib/bookings';
+import { formatDay, formatTime } from '@/lib/format';
+import { cityOf } from '@/lib/time-zones';
 
 // Anyone with this address can cancel the meeting, so keep it out of search engines.
 export const metadata: Metadata = { title: 'Your meeting', robots: { index: false } };
@@ -79,7 +81,10 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
                 <Link href={`/booking/${booking.id}/move`} className="button-quiet">
                   Change time
                 </Link>
-                <CancelButton bookingId={booking.id} />
+                <CancelButton
+                  bookingId={booking.id}
+                  meeting={`${host.meetingTitle}, ${formatDay(booking.startsAt, booking.guestTimeZone)} at ${formatTime(booking.startsAt, booking.guestTimeZone)} in ${cityOf(booking.guestTimeZone)}`}
+                />
               </>
             )}
           </div>
