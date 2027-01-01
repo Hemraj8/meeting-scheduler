@@ -5,6 +5,9 @@
 A host says when they are free and shares one link. A guest opens it, sees the free
 times on their own clock, and books one. No account needed for guests.
 
+**Try it: [book a time with Maya](https://meeting-scheduler-sand.vercel.app/book/maya)**, or
+[sign in as the host](https://meeting-scheduler-sand.vercel.app/login) with the demo account below.
+
 ![Picking a time: free days are yellow, the chosen day is black](docs/booking-page.jpg)
 
 The one-page plan behind it is in [docs/PRD.md](docs/PRD.md).
@@ -22,7 +25,7 @@ npm run db:seed               # adds a demo host with two meetings
 npm run dev
 ```
 
-Open <http://localhost:3000>. The demo account is made up:
+Open <http://localhost:3000>. The demo account is made up, and works on the live site too:
 
 | | |
 | --- | --- |
@@ -126,7 +129,8 @@ The app runs anywhere that runs Next.js, with any Postgres. For Vercel and Neon:
    the database a few questions and each one would otherwise cross an ocean.
 3. From your machine, with the database's address as `DATABASE_URL`, run
    `npm run db:migrate` and `npm run db:seed`.
-4. Deploy again.
+4. Deploy again. The same goes for a changed database password: a deployment keeps the
+   settings it started with.
 
 ## AI use
 
