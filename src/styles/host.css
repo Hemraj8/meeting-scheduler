@@ -392,6 +392,11 @@
   border-color: var(--ink);
 }
 
+.is-wrong .hours-range {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
 /* The box around both times is the field, so the lists inside need no box of their own. */
 .hours-range select {
   width: auto;
