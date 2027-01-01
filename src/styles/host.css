@@ -45,7 +45,8 @@
   color: #fff;
 }
 
-.share .muted {
+.share .muted,
+.share .hint {
   color: #b9bdc8;
 }
 
@@ -73,6 +74,10 @@
 
 .copy-link .button:hover {
   background: #ffc400;
+}
+
+.copy-blocked {
+  margin-top: 8px;
 }
 
 .share-warnings {
