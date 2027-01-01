@@ -54,7 +54,7 @@ export function BookingForm({ slug, ...pickerProps }: Props) {
             <textarea
               id="note"
               name="note"
-              rows={3}
+              rows={2}
               maxLength={1000}
               value={guest.note}
               onChange={(e) => setGuest({ ...guest, note: e.target.value })}
