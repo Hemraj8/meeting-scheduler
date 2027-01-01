@@ -39,6 +39,41 @@
   font-weight: 700;
 }
 
+/* Each clock sits on its own patch, which is only visible at night. */
+.example .clock {
+  margin: -8px -12px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  transition: background-color 0.5s, color 0.5s;
+}
+
+.example .is-night {
+  background: var(--ink);
+  color: #fff;
+}
+
+.example .is-night .muted {
+  color: #b9bdc8;
+}
+
+.example .is-night .is-meeting {
+  background: #fff;
+}
+
+.example .is-night .day-strip {
+  background: linear-gradient(
+    to right,
+    #2a2c33 29.17%,
+    #41444e 29.17% 87.5%,
+    #2a2c33 87.5%
+  );
+}
+
+/* Follows the time exactly instead of gliding behind it. */
+.example .day-strip span {
+  transition: none;
+}
+
 .day-scale {
   display: flex;
   justify-content: space-between;
@@ -99,6 +134,11 @@
   .example,
   .sign-in .card {
     padding: 24px 16px;
+  }
+
+  /* The longest date still fits on one line, so the card keeps its height while it runs. */
+  .example .clock > p:not(.clock-time) {
+    font-size: 0.875rem;
   }
 
   .sign-in {

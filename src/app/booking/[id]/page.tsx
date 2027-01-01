@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { BackToMeetings } from '@/components/back-to-meetings';
 import { CancelButton } from '@/components/cancel-button';
 import { Clocks } from '@/components/clocks';
+import { Confetti } from '@/components/confetti';
 import { Icon } from '@/components/icon';
 import { getBooking, minutesOf } from '@/lib/bookings';
 import { formatDay, formatTime } from '@/lib/format';
@@ -21,6 +22,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const now = new Date();
   const hasStarted = booking.startsAt <= now;
   const isOver = booking.endsAt <= now;
+  // Guests come back to this page later. Only the first visit is a reason to celebrate.
+  const isNew = !isCancelled && now.getTime() - booking.createdAt.getTime() < 60_000;
   let status = 'The meeting is booked';
   if (isOver) status = 'This meeting is over';
   if (isCancelled) status = 'This meeting is cancelled';
@@ -34,6 +37,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <BackToMeetings hostId={host.id} />
       <header className="booking-status">
         <span className="badge">
+          {isNew && <Confetti />}
           <Icon name={isCancelled ? 'x' : 'check'} />
         </span>
         <div>
