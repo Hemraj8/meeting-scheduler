@@ -2,15 +2,16 @@
 
 [![Checks](https://github.com/Hemraj8/meeting-scheduler/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Hemraj8/meeting-scheduler/actions/workflows/checks.yml)
 
-A host says when they are free and shares one link. A guest opens it, sees the free
-times on their own clock, and books one. No account needed for guests.
+A small scheduling app, like Calendly. Hosts set their weekly hours and share a link.
+Guests open the link, see the free times in their own time zone and book one. Guests
+don't need an account.
 
 **Try it: [book a time with Maya](https://meeting-scheduler-sand.vercel.app/book/maya)**, or
 [sign in as the host](https://meeting-scheduler-sand.vercel.app/login) with the demo account below.
 
-![Picking a time: seven days next to each other, with every free time in yellow](docs/booking-page.jpg)
+![Booking page, week view](docs/booking-page.jpg)
 
-The one-page plan behind it is in [docs/PRD.md](docs/PRD.md).
+Plan and scope: [docs/PRD.md](docs/PRD.md)
 
 ## Run it
 
@@ -25,7 +26,7 @@ npm run db:seed               # adds a demo host with two meetings
 npm run dev
 ```
 
-Open <http://localhost:3000>. The demo account is made up, and works on the live site too:
+Open <http://localhost:3000>. Demo account, also on the live site:
 
 | | |
 | --- | --- |
@@ -33,7 +34,7 @@ Open <http://localhost:3000>. The demo account is made up, and works on the live
 | Password | `demo-maya-2027` |
 | Guest link | <http://localhost:3000/book/maya> |
 
-No Docker? Put the address of any empty Postgres database (14 or newer) in `.env`.
+Without Docker, set `DATABASE_URL` in `.env` to any empty Postgres database (14 or newer).
 
 ```bash
 npm test             # uses the database from .env, and cleans up after itself
@@ -41,7 +42,7 @@ npm run lint
 npm run typecheck
 ```
 
-GitHub runs the same checks and a build on every pull request.
+The same checks and a build run on every pull request.
 
 ## How it works
 
@@ -56,84 +57,61 @@ drizzle/          the SQL that builds the database, in order
 tests/            free times, bookings, forms, sign-in, dates and the calendar file
 ```
 
-When a guest opens a link, the server loads the host's weekly hours, days off and
-bookings, and [`src/lib/slots.ts`](src/lib/slots.ts) turns them into a list of free
-moments. The browser groups those by day in the guest's time zone, and shows them as a
-month or as a week. When the guest books, the server works the list out again, checks
-that the chosen time is on it, and saves the booking.
+1. A guest opens a link. The server loads the host's hours, days off and bookings, and
+   [`src/lib/slots.ts`](src/lib/slots.ts) turns them into a list of free start times.
+2. The browser groups those by day in the guest's time zone.
+3. On submit, the server builds the list again, checks that the time is still on it and
+   saves the booking.
 
 ## Main decisions
 
-**Weekly hours are local time, bookings are exact moments.** A host who is free at
-9:00 means 9:00 on their clock, all year. In New York that is 14:00 UTC in winter and
-13:00 in summer, so storing it as UTC would be wrong for half the year. Hours are
-stored as minutes on the host's clock plus a zone name such as `America/New_York`. A
-booking is one moment that never moves, so it is stored in UTC.
+- **Hours are stored in local time, bookings in UTC.** 9:00 should stay 9:00 for the host
+  after a clock change, so hours are minutes since midnight plus a zone name like
+  `America/New_York`. A booking is a fixed moment, so that one is UTC.
+- **Double bookings are blocked in the database.** Checking first and saving after isn't
+  safe when two guests book at the same time. A Postgres exclusion constraint rejects
+  overlapping bookings, including partial overlaps.
+- **Saving a booking locks the host's row.** Bookings for one host run one at a time.
+  Without the lock, guests racing for the same slot can deadlock. It also covers the gap
+  between meetings, which the constraint doesn't check.
+- **Guests manage a booking by its URL.** It has a random id, and anyone with the URL can
+  move or cancel the meeting. Fine for this, not for sensitive data.
+- **Server actions instead of API routes.** The forms are the only client, so there is no
+  separate API to maintain.
+- **Few dependencies.** Next.js, Drizzle, `pg` and Luxon, plus one Vercel package for
+  database connections. Passwords are hashed with Node's scrypt. Styling is plain CSS.
 
-**The database refuses overlapping bookings.** Checking "is it free?" and then saving
-leaves a gap in which a second guest can do the same. A Postgres exclusion constraint
-closes it. It compares time ranges, because 10:00–10:30 and 10:15–10:45 clash even
-though they start at different times.
+### Where the brief was open
 
-**Bookings of one host are saved one after another.** Saving locks the host's row, then
-checks the time, then writes. The constraint alone isn't enough for two reasons. Guests
-who raced for a slot made Postgres wait a second on each deadlock, and a test with 20
-guests ran into its 5-second limit. And two neighbouring meetings can break the host's
-gap without overlapping.
-
-**The booking's address is the guest's key.** Guests have no account, so whoever has
-the random address of a booking can see, move and cancel it. That suits a meeting. It
-wouldn't suit anything more sensitive.
-
-**No API routes for the forms.** They use Next.js server actions, so there is one place
-per form that checks the input and saves it.
-
-**Few dependencies.** Next.js, Drizzle (queries), `pg` (the Postgres driver) and Luxon
-(time zones). Password hashing uses Node's built-in scrypt.
-
-**One idea for the design.** Yellow means free and black means booked, on every screen.
-The bar that shows a whole day from midnight to midnight appears wherever time matters,
-so a host in Lisbon can see that their morning is Tokyo's evening. It is plain CSS without a
-component library. The font is Manrope, which Next.js downloads while building, and the
-icons are from Phosphor (MIT).
-
-### Choices the brief left open
-
-- Guests can switch to a week, to compare days without clicking through them. It starts
-  today and not on Monday, so it is never mostly over. Phones only get the month, because
-  seven columns don't fit.
 - Guests can book up to 60 days ahead, with at least one hour of notice.
-- A gap between meetings counts before and after each one. It starts at none.
-- A new host starts with Monday to Friday, 9:00 to 17:00, so the link works at once.
-- Changing the hours, days off or the meeting length doesn't touch meetings that are
-  booked. A booking that is moved keeps its own length.
-- The host's title and place are shown as they are now, so a new video link reaches
-  guests who booked earlier.
+- The gap between meetings applies before and after each one. Default is no gap.
+- New hosts start with Monday to Friday, 9:00 to 17:00.
+- Changing hours, days off or meeting length doesn't affect existing bookings. A moved
+  booking keeps its length.
+- Title and place are always the current ones, so a new video link also shows up on
+  older bookings.
+- The week view starts today, not on Monday. Phones only have the month view.
 
 ## What doesn't work yet
 
-- **No emails.** Guests have to save the confirmation page or the calendar file, and
-  hosts only learn about bookings and cancellations on their page.
-- **No Google or Outlook sync.** The app doesn't know about meetings made elsewhere.
-- **One kind of meeting per host.**
-- **No limit on sign-in attempts or bookings**, and no "forgot my password". Both are
-  needed before real use.
-- **Ranges can't cross midnight.** 22:00 to 2:00 has to be entered as two ranges, and no
-  meeting is offered across midnight itself.
-- **On the day clocks go back**, the repeated hour shows the same time twice in the list.
+- No emails. Guests have to save the confirmation page or the calendar file, and hosts
+  see changes only on their dashboard.
+- No Google or Outlook sync.
+- One meeting type per host.
+- No rate limiting on sign-in or bookings, and no password reset.
+- Hours can't cross midnight. 22:00 to 2:00 has to be added as two ranges, and no slot
+  spans midnight.
+- On the day the clocks go back, the repeated hour shows the same time twice.
 
-## Put it online
+## Deploy
 
-The app runs anywhere that runs Next.js, with any Postgres. For Vercel and Neon:
+Runs on Vercel and Neon.
 
-1. Import the repository in Vercel.
-2. In the project's Storage tab, create a Neon database in Singapore and connect it. This
-   sets `DATABASE_URL`. `vercel.json` runs the app in Singapore too, because every page asks
-   the database a few questions and each one would otherwise cross an ocean.
-3. From your machine, with the database's address as `DATABASE_URL`, run
-   `npm run db:migrate` and `npm run db:seed`.
-4. Deploy again. The same goes for a changed database password: a deployment keeps the
-   settings it started with.
+1. Import the repo in Vercel.
+2. Under Storage, create a Neon database in Singapore and connect it. This sets
+   `DATABASE_URL`. `vercel.json` runs the app in the same region.
+3. Run `npm run db:migrate` and `npm run db:seed` locally with that `DATABASE_URL`.
+4. Redeploy. Also needed after changing the database password.
 
 ## AI use
 
@@ -141,6 +119,6 @@ I used Claude Code (Anthropic's Claude Opus) for most of this project: planning,
 designing the interface, writing the code, tests and documents, and trying the app in a
 browser. I chose the direction and approved the plan before it was built.
 
-I didn't start from a template, tutorial or other repository. I did look at other
-scheduling apps: the week view is an idea from Cal.com and SavvyCal, and the small clocks
-in the headline are inspired by Cal.com's. The code and the design are this project's own.
+No template, tutorial or other repository was used. The week view is an idea from Cal.com
+and SavvyCal, and the clocks in the headline from Cal.com. No code was copied. Font:
+Manrope. Icons: Phosphor (MIT).
