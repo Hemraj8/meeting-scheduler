@@ -5,6 +5,7 @@ import {
   formatDay,
   formatDayParts,
   formatTime,
+  formatWeek,
   isDate,
   minuteOfDay,
 } from '@/lib/format';
@@ -23,6 +24,12 @@ describe('formatting a moment', () => {
     expect(formatTime(NEW_YEAR, zone)).toBe(time);
     expect(dayKey(NEW_YEAR, zone)).toBe(key);
     expect(minuteOfDay(NEW_YEAR, zone)).toBe(minute);
+  });
+
+  it('names a week by its first and last day', () => {
+    expect(formatWeek('2027-01-04')).toBe('4 – 10 January');
+    expect(formatWeek('2027-03-29')).toBe('29 March – 4 April');
+    expect(formatWeek('2026-12-28')).toBe('28 December – 3 January');
   });
 
   it('gives the parts of a day', () => {

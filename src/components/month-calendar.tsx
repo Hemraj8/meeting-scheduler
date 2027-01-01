@@ -9,11 +9,19 @@ type Props = {
   /** Days with at least one free time, like "2027-01-04". */
   freeDays: Set<string>;
   selectedDay: string | undefined;
+  today: string;
   onSelectDay: (day: string) => void;
   onChangeMonth: (month: string) => void;
 };
 
-export function MonthCalendar({ month, freeDays, selectedDay, onSelectDay, onChangeMonth }: Props) {
+export function MonthCalendar({
+  month,
+  freeDays,
+  selectedDay,
+  today,
+  onSelectDay,
+  onChangeMonth,
+}: Props) {
   // These are dates on a wall calendar, not moments. UTC has no clock changes, so
   // it is a safe zone to count days in.
   const firstDay = DateTime.fromISO(month, { zone: 'utc', locale: 'en' });
@@ -56,6 +64,7 @@ export function MonthCalendar({ month, freeDays, selectedDay, onSelectDay, onCha
                   '--order': day.weekday - 1 + Math.floor((day.day + firstDay.weekday - 2) / 7),
                 } as React.CSSProperties
               }
+              className={key === today ? 'is-today' : undefined}
               disabled={!isFree}
               aria-pressed={key === selectedDay}
               aria-label={`${day.toFormat('cccc d LLLL')}${isFree ? '' : ', no free times'}`}

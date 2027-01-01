@@ -1,5 +1,6 @@
 /*
  * All animations, in one place. Each one plays once, when its element first appears.
+ * Only the grey shapes of a page that is still loading keep moving.
  * Starting states are only written here, so without this file the pages look the same.
  * People can ask their device for less motion. Then none of this applies.
  */
@@ -88,12 +89,29 @@
   }
 
   /* The days appear corner to corner, as a wave. Quick, because guests are here to click. */
-  .calendar-grid button {
+  .calendar-grid button,
+  .week-times td button {
     animation: pop-in 0.25s calc(var(--order) * 0.02s) var(--bounce) backwards;
+  }
+
+  /* The times of a day, and then the chosen time with its form. */
+  .times section,
+  .chosen,
+  .chosen + form {
+    animation: rise 0.3s var(--arrive) backwards;
+  }
+
+  .chosen + form {
+    animation-delay: 0.06s;
+  }
+
+  .picker-loading i {
+    animation: breathe 1.2s infinite alternate;
   }
 
   /* One meeting travels from midnight to its time on everybody's clock. */
   .example .is-meeting,
+  .chosen .is-meeting,
   .booking-card .is-meeting {
     animation: travel 1s 0.5s var(--arrive) backwards;
   }
@@ -183,6 +201,12 @@
 @keyframes turn {
   from {
     transform: rotate(0);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.5;
   }
 }
 

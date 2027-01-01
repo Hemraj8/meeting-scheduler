@@ -37,6 +37,14 @@ export function minuteOfDay(moment: Date | string, timeZone: string): number {
 export const formatDate = (date: string) =>
   DateTime.fromISO(date, { zone: 'utc', locale: 'en' }).toFormat('cccc d LLLL yyyy');
 
+/** "4 – 10 January", for the week that starts on this date. */
+export function formatWeek(firstDay: string): string {
+  const first = DateTime.fromISO(firstDay, { zone: 'utc', locale: 'en' });
+  const last = first.plus({ days: 6 });
+  const isOneMonth = first.month === last.month;
+  return `${first.toFormat(isOneMonth ? 'd' : 'd LLLL')} – ${last.toFormat('d LLLL')}`;
+}
+
 /** True for a real date written like "2027-12-24". "2027-02-30" is not one. */
 export const isDate = (text: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(text) && DateTime.fromISO(text, { zone: 'utc' }).isValid;
