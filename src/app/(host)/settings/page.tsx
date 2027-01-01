@@ -2,7 +2,6 @@ import { and, asc, eq, gte } from 'drizzle-orm';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DaysOffEditor } from '@/components/days-off-editor';
-import { HostHeader } from '@/components/host-header';
 import { SettingsForm } from '@/components/settings-form';
 import { db } from '@/db';
 import { daysOff, weeklyHours } from '@/db/schema';
@@ -32,27 +31,24 @@ export default async function SettingsPage() {
     .orderBy(asc(daysOff.firstDay));
 
   return (
-    <div className="page">
-      <HostHeader current="settings" />
-      <main className="stack-large">
-        <div className="section-head">
-          <h1>Availability</h1>
-          <Link href={`/book/${host.slug}`}>See what guests see</Link>
-        </div>
-        <SettingsForm
-          saved={{
-            meetingTitle: host.meetingTitle,
-            meetingPlace: host.meetingPlace,
-            meetingMinutes: host.meetingMinutes,
-            gapMinutes: host.gapMinutes,
-            timeZone: host.timeZone,
-            hours,
-          }}
-          timeZones={listTimeZones()}
-        >
-          <DaysOffEditor daysOff={upcomingDaysOff} today={today} />
-        </SettingsForm>
-      </main>
-    </div>
+    <main className="stack-large">
+      <div className="section-head">
+        <h1>Availability</h1>
+        <Link href={`/book/${host.slug}`}>See what guests see</Link>
+      </div>
+      <SettingsForm
+        saved={{
+          meetingTitle: host.meetingTitle,
+          meetingPlace: host.meetingPlace,
+          meetingMinutes: host.meetingMinutes,
+          gapMinutes: host.gapMinutes,
+          timeZone: host.timeZone,
+          hours,
+        }}
+        timeZones={listTimeZones()}
+      >
+        <DaysOffEditor daysOff={upcomingDaysOff} today={today} />
+      </SettingsForm>
+    </main>
   );
 }

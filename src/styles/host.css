@@ -1,5 +1,10 @@
 /* The pages behind the sign-in: meetings and availability. */
 
+/* Content slides in from the side. Without this, a phone could scroll there meanwhile. */
+.page:has(> .site-header) {
+  overflow-x: clip;
+}
+
 .site-header {
   display: flex;
   flex-wrap: wrap;
@@ -8,19 +13,37 @@
   margin-bottom: 48px;
 }
 
+/* Two equal columns, so the white tab only has to move by its own width. */
 .site-header nav {
-  display: flex;
-  gap: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-right: auto;
 }
 
+/* The white tab. It is one element under both links, so it can slide between them. */
+.site-header nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  transition: transform 0.4s var(--arrive);
+}
+
+.site-header nav:has(a:last-child[aria-current])::before {
+  transform: translateX(100%);
+}
+
 .site-header nav a {
-  padding: 8px 12px;
+  position: relative;
+  padding: 8px 16px;
   border-radius: var(--radius);
   color: var(--muted);
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
-  transition: background-color var(--move), color var(--move);
+  transition: color var(--move);
 }
 
 .site-header nav a:hover {
@@ -28,7 +51,6 @@
 }
 
 .site-header nav a[aria-current] {
-  background: var(--card);
   color: var(--ink);
 }
 
